@@ -514,6 +514,7 @@ async function connect(){
 }
 
 /* boot */
+if(window.claude)$('#dlbk').hidden=true;
 {const h=location.hash.slice(1);view=h==='prefs'?'settings':['bills','report','paydays'].includes(h)?h:'home'}
 render();
 connect().catch(()=>{});
