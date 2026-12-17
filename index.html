@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مصروفي</title>
-<meta name="claude:search" content="تطبيق عربي بسيط لإدارة الراتب على الجوال: تسجّل الراتب اللي نزل هذا الشهر والتزاماتك الشهرية مثل الكهرباء والاتصالات والقروض، ويقول لك كم باقي لك وكم تقدر تصرف اليوم. فيه صفحة توضح وين راح كل ريال وكم وفّرت كل شهر، وصفحة لتحديد يوم نزول الراتب لكل شهر في السنة. يشبه تطبيقات الميزانية ومتتبع المصاريف.">
+<meta name="claude:search" content="تطبيق عربي بسيط لإدارة الراتب على الجوال: تسجّل الراتب اللي نزل هذا الشهر والتزاماتك الشهرية مثل الكهرباء والاتصالات والقروض، ويقول لك كم باقي لك وكم تقدر تصرف اليوم. فيه صفحة توضح وين راح كل ريال وكم وفّرت كل شهر، وصفحة لتحديد يوم نزول الراتب لكل شهر في السنة، وقائمة تريّث تؤجل المشتريات الاندفاعية، وأهداف ادخار. يشبه تطبيقات الميزانية ومتتبع المصاريف.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -88,14 +88,15 @@ section[data-v].on{display:grid;gap:16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{font-weight:500;font-size:15px;display:flex;align-items:center;gap:6px;padding:6px 12px;min-height:44px;border:1.5px solid transparent}
 .chips button.on{border-color:var(--ink);background:var(--card)}
+.timer{font-size:14px;color:var(--brown);font-weight:600}
 .months{display:grid;gap:8px}
 .months label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 6px;padding-inline-start:14px}
 .months select{width:150px;flex:none}
 .months label.cur{border-color:var(--mag)}
 nav.tabs{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:50;padding-bottom:max(6px,env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px #0000001a}
 nav.tabs[hidden]{display:none}
-nav.tabs .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:560px}
-nav.tabs button{background:none;border-radius:0;display:grid;justify-items:center;gap:2px;font-size:13px;font-weight:500;padding:8px 2px;color:var(--soft);min-height:60px;border-top:3px solid transparent}
+nav.tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:640px}
+nav.tabs button{background:none;border-radius:0;display:grid;justify-items:center;align-content:start;gap:2px;font-size:12px;line-height:1.25;font-weight:500;padding:8px 2px;color:var(--soft);min-height:60px;border-top:3px solid transparent}
 nav.tabs button svg{width:24px;height:24px}
 nav.tabs button *{pointer-events:none}
 nav.tabs button.on{color:var(--ink);font-weight:700;border-top-color:var(--mag)}
@@ -167,12 +168,39 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
   <div class="card"><h3>كل العمليات</h3><div id="alltx"></div></div>
  </section>
 
+ <section data-v="wait">
+  <div class="card">
+   <h2>قائمة التريّث</h2>
+   <p class="muted">قبل ما تشتري شي ما خططت له، حطه هنا. بعد انتهاء المهلة قرر: تشتريه أو تتركه. أغلب الرغبات تختفي لحالها.</p>
+   <form id="addwish" class="bill">
+    <input id="wname" placeholder="وش تبغى تشتري؟" aria-label="اسم الغرض">
+    <input id="wprice" class="amtf" type="number" inputmode="decimal" min="0" step="any" placeholder="السعر" aria-label="السعر">
+    <button class="pri">أجّل</button>
+   </form>
+   <div id="wishlist"></div>
+  </div>
+  <div class="card" id="wishstat"></div>
+ </section>
+
+ <section data-v="goals">
+  <div class="card">
+   <h2>أهداف الادخار</h2>
+   <form id="addgoal" class="bill">
+    <input id="gname" placeholder="الهدف (مثلًا: طوارئ، سفر)" aria-label="اسم الهدف">
+    <input id="gtarget" class="amtf" type="number" inputmode="decimal" min="0" step="any" placeholder="المبلغ" aria-label="المبلغ المطلوب">
+    <button class="pri">إضافة</button>
+   </form>
+  </div>
+  <div id="goallist" style="display:grid;gap:16px"></div>
+ </section>
+
  <section data-v="settings">
   <div class="card">
    <h2>الإعدادات</h2>
    <button type="button" class="pri" data-go="paydays">مواعيد نزول الراتب خلال السنة</button>
    <label>يوم الراتب المعتاد<select id="s-payday"></select></label>
    <label>العملة<input id="s-cur" maxlength="6"></label>
+   <label>مهلة التريّث<select id="s-wait"></select></label>
   </div>
   <div class="card">
    <h3>نسخة احتياطية</h3>
@@ -242,13 +270,15 @@ const INC_CHIPS=INC.slice(0,3);
 const BILL_SUGG=['الكهرباء','الاتصالات والإنترنت','قسط القرض','الإيجار','المياه','قسط السيارة','اشتراكات'];
 const TABS=[['home','الرئيسية','<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>'],
  ['bills','الالتزامات','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'],
- ['report','وين راحت فلوسي','<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/>']];
+ ['report','وين راحت فلوسي','<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/>'],
+ ['wait','التريّث','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'],
+ ['goals','الأهداف','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>']];
 
-let S={settings:null,tx:[]};
+let S={settings:null,tx:[],wish:[],goal:[]};
 let mode='local',db=null,base=null,view='home',poff=0,year=new Date().getFullYear();
 const LK='masrufi.v1';
-try{const j=JSON.parse(localStorage.getItem(LK)||'null');if(j&&typeof j==='object'){S.settings=j.settings||null;S.tx=Array.isArray(j.tx)?j.tx:[]}}catch(e){}
-const saveLocal=()=>{try{const o=JSON.parse(localStorage.getItem(LK)||'{}')||{};o.settings=S.settings;o.tx=S.tx;localStorage.setItem(LK,JSON.stringify(o))}catch(e){}};
+try{const j=JSON.parse(localStorage.getItem(LK)||'null');if(j&&typeof j==='object'){S.settings=j.settings||null;S.tx=Array.isArray(j.tx)?j.tx:[];S.wish=Array.isArray(j.wish)?j.wish:[];S.goal=Array.isArray(j.goal)?j.goal:[]}}catch(e){}
+const saveLocal=()=>{try{const o=JSON.parse(localStorage.getItem(LK)||'{}')||{};o.settings=S.settings;o.tx=S.tx;o.wish=S.wish;o.goal=S.goal;localStorage.setItem(LK,JSON.stringify(o))}catch(e){}};
 
 const cur=()=>S.settings?.currency||'ر.س';
 const nf=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:Math.abs(n)<100&&n%1?2:0}).format(n);
@@ -262,6 +292,10 @@ async function put(item){const a=S.tx,i=a.findIndex(x=>x.id===item.id);i<0?a.pus
  if(mode==='db'){try{await db.doc(base+'/lists/tx/'+item.id).set(item)}catch(e){toast('تعذّر الحفظ، حاول مرة ثانية')}}else saveLocal()}
 async function del(id){S.tx=S.tx.filter(x=>x.id!==id);render();
  if(mode==='db'){try{await db.doc(base+'/lists/tx/'+id).delete()}catch(e){toast('تعذّر الحذف')}}else saveLocal()}
+async function putK(k,item){const a=S[k],i=a.findIndex(x=>x.id===item.id);i<0?a.push(item):a[i]=item;render();
+ if(mode==='db'){try{await db.doc(base+'/lists/'+k+'/'+item.id).set(item)}catch(e){toast('تعذّر الحفظ، حاول مرة ثانية')}}else saveLocal()}
+async function delK(k,id){S[k]=S[k].filter(x=>x.id!==id);render();
+ if(mode==='db'){try{await db.doc(base+'/lists/'+k+'/'+id).delete()}catch(e){toast('تعذّر الحذف')}}else saveLocal()}
 async function putSettings(st){S.settings=st;render();
  if(mode==='db'){try{await db.doc(base+'/settings').set(st)}catch(e){toast('تعذّر الحفظ')}}else saveLocal()}
 
@@ -295,7 +329,7 @@ function calc(off=0){
 /* render */
 function setHTML(el,h){const a=document.activeElement;if(a&&el.contains(a)&&a.matches('input,select'))return;el.innerHTML=h}
 $('#tabs').innerHTML=TABS.map(([k,n,ic])=>`<button type="button" data-go="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${n}</button>`).join('');
-function go(v){if(!['home','bills','report','settings','paydays'].includes(v))v='home';
+function go(v){if(!['home','bills','report','wait','goals','settings','paydays'].includes(v))v='home';
  if(v==='report'&&view!=='report')poff=0;if(v==='paydays'&&view!=='paydays')year=new Date().getFullYear();
  view=v;render();try{scrollTo({top:0})}catch(e){}
  const h=v==='home'?'':'#'+(v==='settings'?'prefs':v);if(location.hash!==h){try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}}}
@@ -317,6 +351,8 @@ function render(){
  if(view==='report')renderReport();
  if(view==='settings')renderSettings();
  if(view==='paydays')renderPaydays();
+ if(view==='wait')renderWait();
+ if(view==='goals')renderGoals();
 }
 function dayOpts(sel,withDef){let h=withDef?`<option value="">المعتاد (${defDay()})</option>`:'';for(let i=1;i<=31;i++)h+=`<option value="${i}" ${+sel===i?'selected':''}>يوم ${i}</option>`;return h}
 function renderWelcome(){
@@ -396,6 +432,7 @@ function renderReport(){
 function renderSettings(){
  const st=S.settings;
  setHTML($('#s-payday').parentElement,`يوم الراتب المعتاد<select id="s-payday">${dayOpts(defDay())}</select>`);
+ setHTML($('#s-wait').parentElement,`مهلة التريّث<select id="s-wait">${[[24,'يوم'],[48,'يومين'],[72,'٣ أيام'],[168,'أسبوع']].map(([h,n])=>`<option value="${h}" ${waitH()===h?'selected':''}>${n}</option>`).join('')}</select>`);
  const ci=$('#s-cur');if(document.activeElement!==ci)ci.value=st.currency||'ر.س';
  $('#storemsg').textContent=mode==='db'?'بياناتك محفوظة في حسابك. خذ نسخة إذا تبغى تنقلها لمكان ثاني.':'بياناتك محفوظة على جوالك بس. خذ نسخة احتياطية كل فترة واحفظها في الملفات أو iCloud.'+lastBk();
 }
@@ -405,15 +442,37 @@ function renderPaydays(){
   return `<label class="${k===ck?'cur':''}"><span>${esc(mname(new Date(year,m,1)))}${k===ck?' <span class="muted">(الحالي)</span>':''}</span><select data-pm="${k}" aria-label="يوم راتب ${esc(mname(new Date(year,m,1)))}">${dayOpts(v,true)}</select></label>`}).join(''));
 }
 
+const waitH=()=>+S.settings?.waitHours||48;
+function renderWait(){
+ const now=Date.now(),hrs=waitH(),pend=S.wish.filter(w=>w.status==='wait').sort((a,b)=>a.added-b.added);
+ $('#wishlist').innerHTML=pend.length?pend.map(w=>{const end=w.added+hrs*36e5,ready=now>=end,rem=Math.max(0,end-now);
+  const hh=Math.floor(rem/36e5),mm=Math.floor(rem%36e5/6e4);
+  return `<div style="border-bottom:1px solid var(--line);padding:10px 0;display:grid;gap:8px"><div class="row sp"><div style="display:grid"><span>${esc(w.name)}</span>
+  <span class="timer">${ready?'خلصت المهلة، قرّر الآن':`باقي <span class="num">${hh}</span> ساعة و<span class="num">${mm}</span> دقيقة`}</span></div><b>${fmt(w.price)}</b></div>
+  <div class="row">${ready?`<button type="button" class="pri" data-wbuy="${esc(w.id)}">اشتريته</button>`:''}<button type="button" data-wskip="${esc(w.id)}">ما أحتاجه</button></div></div>`}).join(''):'<p class="empty">القائمة فاضية. المرة الجاية اللي تحس فيها برغبة تشتري، حطها هنا بدل ما تدفع.</p>';
+ const sk=S.wish.filter(w=>w.status==='skip'),bo=S.wish.filter(w=>w.status==='buy');
+ $('#wishstat').innerHTML=`<h3>وفّرت بالتريّث</h3><p class="big" style="font-size:40px"><span class="num">${nf(sk.reduce((a,w)=>a+(+w.price||0),0))}</span> <span style="font-size:.45em">${esc(cur())}</span></p>
+  <p class="muted">تركت <span class="num">${sk.length}</span> غرض واشتريت <span class="num">${bo.length}</span> بعد التفكير.</p>
+  ${sk.slice(-6).reverse().map(w=>`<div class="row sp"><span>${esc(w.name)}</span><span class="muted">${fmt(w.price)}</span></div>`).join('')}`;
+}
+function renderGoals(){
+ setHTML($('#goallist'),S.goal.length?S.goal.map(g=>{const p=g.target?Math.min(100,g.saved/g.target*100):0;
+  return `<div class="card"><div class="row sp"><h3>${esc(g.name)}</h3><button class="ghost" type="button" data-gdel="${esc(g.id)}">حذف</button></div>
+  <p><b style="font-size:28px">${fmt(g.saved)}</b> <span class="muted">من ${fmt(g.target)}</span></p>
+  <div class="bar"><i style="width:${p}%;background:var(--save)"></i></div><p class="muted"><span class="num">${Math.round(p)}%</span>${g.saved<g.target?` · باقي ${fmt(g.target-g.saved)}`:' · وصلت للهدف'}</p>
+  <form class="bill" data-gadd="${esc(g.id)}"><input type="number" inputmode="decimal" step="any" placeholder="مبلغ تضيفه (بالسالب للسحب)" aria-label="مبلغ للهدف ${esc(g.name)}"><button class="pri">أضف</button></form></div>`}).join(''):'<div class="card"><p class="empty">ابدأ بهدف «صندوق طوارئ» يساوي راتب شهر على الأقل.</p></div>');
+}
+setInterval(()=>{if(view==='wait'&&S.settings)renderWait()},30000);
+
 /* sheet */
-let edit=null,ftype='exp',fcat=null;
+let edit=null,ftype='exp',fcat=null,buyWish=null;
 const listFor=()=>ftype==='inc'?INC_CHIPS:cats();
 function chips(){const l=listFor().slice();if(fcat&&!l.some(k=>k.id===fcat)){const k=catOf(fcat);l.push({...k,id:fcat})}
  $('#catchips').innerHTML=l.map(k=>`<button type="button" data-cat="${esc(k.id)}" class="${k.id===fcat?'on':''}"><span class="dot" style="background:${esc(k.color)}"></span>${esc(k.name)}</button>`).join('')}
 function setType(t){ftype=t;document.querySelectorAll('#typeseg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  if(!listFor().some(k=>k.id===fcat)&&!(edit&&edit.cat===fcat&&edit.type===t))fcat=listFor()[0]?.id;chips();warn()}
 function openSheet(x,incCat){
- edit=x||null;$('#sheettitle').textContent=x?'تعديل':incCat?'دخل جديد':'مصروف جديد';
+ edit=x||null;if(!x||x.id)buyWish=null;$('#sheettitle').textContent=x?'تعديل':incCat?'دخل جديد':'مصروف جديد';
  $('#f-amt').value=x?x.amount:'';$('#f-note').value=x?.note||'';$('#f-date').value=x?.date||today();
  fcat=x?(x.cat||(x.type==='inc'?'i-other':cats()[0]?.id)):incCat||cats()[0]?.id;$('#deltx').hidden=!x;setType(x?.type||(incCat?'inc':'exp'));
  try{$('#sheet').showModal()}catch(e){$('#sheet').setAttribute('open','')}
@@ -423,7 +482,7 @@ function closeSheet(){try{$('#sheet').close()}catch(e){$('#sheet').removeAttribu
 function warn(){const el=$('#warn'),a=+$('#f-amt').value||0;
  if(ftype!=='exp'||!a||!S.settings||$('#f-date').value!==today()){el.innerHTML='';return}
  const c=calc(),old=edit&&edit.type!=='inc'&&edit.date===today()?+edit.amount:0;
- el.innerHTML=c.income&&a-old>c.todayLeft?`<p class="warn">انتبه: هذا أكثر من اللي تقدر تصرفه اليوم بـ ${fmt(a-old-Math.max(0,c.todayLeft))}.</p>`:''}
+ el.innerHTML=c.income&&a-old>c.todayLeft?`<div class="warn" style="display:grid;gap:8px"><span>انتبه: هذا أكثر من اللي تقدر تصرفه اليوم بـ ${fmt(a-old-Math.max(0,c.todayLeft))}.</span>${edit||buyWish?'':'<button type="button" class="pri" id="towait">أجّله لقائمة التريّث بدل ما تشتريه</button>'}</div>`:''}
 
 /* toast */
 let undoFn=null,tt=0;
@@ -446,10 +505,14 @@ document.addEventListener('click',e=>{
  if(d.cat){fcat=d.cat;chips();return}
  if(d.t){setType(d.t);return}
  if(d.sugg){$('#bname').value=d.sugg;$('#bamt').focus();return}
+ if(d.wbuy){const w=S.wish.find(x=>x.id===d.wbuy);if(!w)return;openSheet();buyWish=w;$('#f-amt').value=w.price||'';$('#f-note').value=w.name;$('#sheettitle').textContent='اشتريته: سجّله كمصروف';warn();return}
+ if(d.wskip){const w=S.wish.find(x=>x.id===d.wskip);if(!w)return;putK('wish',{...w,status:'skip',done:Date.now()});toast('أحسنت! وفّرت '+nf(+w.price||0)+' '+cur(),()=>putK('wish',w));return}
+ if(d.gdel){const g=S.goal.find(x=>x.id===d.gdel);if(!g)return;delK('goal',g.id);toast('انحذف الهدف',()=>putK('goal',g));return}
  if(d.bdel){const old=bills();setBills(old.filter(x=>x.id!==d.bdel));toast('انحذف الالتزام',()=>setBills(old));return}
  switch(b.id){
   case 'gear':go(view==='settings'||view==='paydays'?'home':'settings');return;
   case 'fab':openSheet();return;
+  case 'towait':{const a=+$('#f-amt').value;putK('wish',{id:uid(),name:$('#f-note').value.trim()||catOf(fcat).name,price:a,added:Date.now(),status:'wait'});closeSheet();go('wait');toast('انضاف لقائمة التريّث');return}
   case 'close':closeSheet();return;
   case 'deltx':{const x=edit;del(x.id);closeSheet();toast('انحذفت العملية',()=>put(x));return}
   case 'pprev':poff--;renderReport();return;
@@ -468,13 +531,21 @@ $('#txform').addEventListener('submit',e=>{e.preventDefault();
  const dt=$('#f-date').value||today();
  if(!edit&&ftype==='inc'&&fcat==='i-sal'){saveSalary(a,dt);closeSheet();toast('سجّلنا راتبك');return}
  put({id:edit?.id||uid(),type:ftype,amount:a,cat:fcat,note:$('#f-note').value.trim(),date:dt,ts:edit?.ts||Date.now()});
+ if(buyWish&&!edit){putK('wish',{...buyWish,status:'buy',done:Date.now()});buyWish=null}
  closeSheet();toast(edit?'تعدّلت':'انحفظ')});
 ['#f-amt','#f-date'].forEach(s=>$(s).addEventListener('input',warn));
+$('#addwish').addEventListener('submit',e=>{e.preventDefault();const n=$('#wname').value.trim();if(!n){$('#wname').focus();return}
+ putK('wish',{id:uid(),name:n,price:+$('#wprice').value||0,added:Date.now(),status:'wait'});$('#wname').value='';$('#wprice').value='';toast('تأجّل '+waitH()+' ساعة')});
+$('#addgoal').addEventListener('submit',e=>{e.preventDefault();const n=$('#gname').value.trim(),t=+$('#gtarget').value;if(!n){$('#gname').focus();return}if(!(t>0)){$('#gtarget').focus();return}
+ putK('goal',{id:uid(),name:n,target:t,saved:0});$('#gname').value='';$('#gtarget').value=''});
+$('#goallist').addEventListener('submit',e=>{e.preventDefault();const f=e.target,g=S.goal.find(x=>x.id===f.dataset.gadd),i=f.querySelector('input'),v=+i.value;if(!g||!v)return;
+ i.value='';i.blur();putK('goal',{...g,saved:Math.max(0,(+g.saved||0)+v)})});
 $('#addbill').addEventListener('submit',e=>{e.preventDefault();const n=$('#bname').value.trim();if(!n){$('#bname').focus();return}
  addBill(n,$('#bamt').value);$('#bname').value='';$('#bamt').value=''});
 $('#billlist').addEventListener('change',e=>{const i=e.target,id=i.dataset.bname||i.dataset.bamt;if(!id)return;
  const l=bills().map(b=>b.id!==id?b:i.dataset.bamt?{...b,amount:+i.value||0}:{...b,name:i.value.trim()||b.name});i.blur();setBills(l)});
 document.addEventListener('change',e=>{const i=e.target;
+ if(i.id==='s-wait'){putSettings({...S.settings,waitHours:+i.value||48});toast('انحفظ')}
  if(i.id==='s-payday'){putSettings({...S.settings,payday:+i.value||27});toast('انحفظ')}
  if(i.dataset.pm){const p={...(S.settings.paydays||{})};if(i.value)p[i.dataset.pm]=+i.value;else delete p[i.dataset.pm];i.blur();putSettings({...S.settings,paydays:p});toast('انحفظ موعد '+mname(pd(i.dataset.pm+'-01')))}
 });
@@ -482,7 +553,7 @@ $('#s-cur').addEventListener('change',e=>putSettings({...S.settings,currency:e.t
 
 /* backup */
 const BK='masrufi.lastBackup';
-const pack=()=>JSON.stringify({app:'masrufi',v:2,saved:Date.now(),settings:S.settings,tx:S.tx});
+const pack=()=>JSON.stringify({app:'masrufi',v:2,saved:Date.now(),settings:S.settings,tx:S.tx,wish:S.wish,goal:S.goal});
 function lastBk(){let t=0;try{t=+localStorage.getItem(BK)||0}catch(e){}return t?' آخر نسخة: '+new Date(t).toLocaleDateString(AR,{day:'numeric',month:'long'})+'.':' ما أخذت نسخة للحين.'}
 const markBk=()=>{try{localStorage.setItem(BK,String(Date.now()))}catch(e){}if(view==='settings')renderSettings()};
 $('#dlbk').addEventListener('click',()=>{try{const b=new Blob([pack()],{type:'application/json'}),a=document.createElement('a');
@@ -495,8 +566,9 @@ function doImport(txt,btn){let j;try{j=JSON.parse(String(txt).trim())}catch(e){t
  if(!j||typeof j!=='object'||!j.settings||typeof j.settings!=='object'){toast('ما لقينا بيانات مصروفي في هذا النص');return false}
  if(S.settings&&S.tx.length&&Date.now()-impArm>6000){impArm=Date.now();btn.textContent='متأكد؟ يستبدل بياناتك الحالية. اضغط مرة ثانية';return false}
  const tx=Array.isArray(j.tx)?j.tx.filter(x=>x&&typeof x==='object'&&x.id&&x.date):[];
- S={settings:{...j.settings,bills:Array.isArray(j.settings.bills)?j.settings.bills:[]},tx};impArm=0;
- if(mode==='db'){db.doc(base+'/settings').set(S.settings).catch(()=>{});tx.forEach(x=>db.doc(base+'/lists/tx/'+x.id).set(x).catch(()=>{}))}else saveLocal();
+ const arr=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&x.id):[];
+ S={settings:{...j.settings,bills:Array.isArray(j.settings.bills)?j.settings.bills:[]},tx,wish:arr(j.wish),goal:arr(j.goal)};impArm=0;
+ if(mode==='db'){db.doc(base+'/settings').set(S.settings).catch(()=>{});['tx','wish','goal'].forEach(k=>S[k].forEach(x=>db.doc(base+'/lists/'+k+'/'+x.id).set(x).catch(()=>{})))}else saveLocal();
  go('home');toast('رجّعنا بياناتك: '+tx.length+' عملية');return true}
 $('#impfile').addEventListener('change',e=>{const f=e.target.files?.[0];f&&f.text().then(t=>{$('#imptext').value=t;toast('اضغط استرجاع')})});
 $('#impbtn').addEventListener('click',()=>{if(doImport($('#imptext').value,$('#impbtn'))){$('#imptext').value='';$('#impbtn').textContent='استرجاع'}});
@@ -510,12 +582,12 @@ async function connect(){
  const id=await u.id();if(!id)return;
  db=d;base='data/users/'+id;mode='db';render();
  db.doc(base+'/settings').onSnapshot(s=>{if(s.exists){S.settings=s.data();render()}else if(!s.metadata?.fromCache){S.settings=null;render()}},()=>{});
- db.collection(base+'/lists/tx').onSnapshot(s=>{S.tx=s.docs.map(x=>x.data());render()},()=>{});
+ ['tx','wish','goal'].forEach(k=>db.collection(base+'/lists/'+k).onSnapshot(s=>{S[k]=s.docs.map(x=>x.data());render()},()=>{}));
 }
 
 /* boot */
 if(window.claude)$('#dlbk').hidden=true;
-{const h=location.hash.slice(1);view=h==='prefs'?'settings':['bills','report','paydays'].includes(h)?h:'home'}
+{const h=location.hash.slice(1);view=h==='prefs'?'settings':['bills','report','wait','goals','paydays'].includes(h)?h:'home'}
 render();
 connect().catch(()=>{});
 if(!window.claude){try{navigator.storage?.persist?.()}catch(e){}
