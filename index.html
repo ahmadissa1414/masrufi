@@ -18,7 +18,7 @@
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8f1ef);--sea:light-dark(#bfe3ee,#173a48);
---brown:light-dark(#a8551b,#e39a5e);--mag:light-dark(#d6127e,#ff62b4);--card:light-dark(#ffffff,#132b36);
+--brown:light-dark(#a8551b,#e39a5e);--mag:light-dark(#7c3aed,#a78bfa);--card:light-dark(#ffffff,#132b36);
 --line:light-dark(#13242e1f,#ffffff1f);--soft:light-dark(#13242eb3,#e8f1efb3);--track:light-dark(#13242e14,#ffffff14);
 --save:light-dark(#2b7a99,#6cc3e0);--green:light-dark(#3f8f5a,#6fcf8f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -152,12 +152,13 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
 
 <main class="band"><div class="wrap">
  <section data-v="home" class="on">
-  <div id="salcard"></div>
-  <div class="card" id="flowcard"></div>
+  <div class="card" id="salcard"></div>
+  <div class="card" id="savecard"></div>
   <div class="card">
    <div class="row sp"><h3>آخر مصاريفك</h3><button class="ghost ib" type="button" data-go="report" aria-label="عرض الكل" title="عرض الكل"><i data-i="more"></i></button></div>
    <div id="recent"></div>
   </div>
+  <div class="card" id="flowcard"></div>
  </section>
 
  <section data-v="bills">
@@ -280,7 +281,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const AR='ar-SA-u-nu-latn-ca-gregory';
 const mname=d=>d.toLocaleDateString(AR,{month:'long'});
 const dshort=d=>d.toLocaleDateString(AR,{day:'numeric',month:'short'});
-const COLORS=['#d6127e','#a8551b','#2b7a99','#13242e','#7a5cc2','#c98a00','#3f8f5a','#8a8f94','#e0533d','#5b6b75'];
+const COLORS=['#7c3aed','#a8551b','#2b7a99','#13242e','#7a5cc2','#c98a00','#3f8f5a','#8a8f94','#e0533d','#5b6b75'];
 const DEF_CATS=['طعام ومطاعم','قهوة','بقالة','بنزين ومواصلات','تسوق','ترفيه','صحة','هدايا وعائلة','أخرى'].map((n,i)=>({id:'k'+i,name:n,color:COLORS[i]}));
 const INC=[['i-sal','الراتب'],['i-bonus','مكافأة'],['i-other','دخل إضافي'],['i-ot','أوفر تايم'],['i-second','راتب ثاني'],['i-free','عمل حر']].map(([id,name])=>({id,name,color:'#a8551b'}));
 const INC_CHIPS=INC.slice(0,3);
@@ -420,23 +421,23 @@ function dayLabel(d){const t=today(),y=new Date();y.setDate(y.getDate()-1);
 function listHTML(arr,emptyMsg){const l=[...arr].sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));let h='',last='';
  l.forEach(x=>{if(x.date!==last){h+=`<p class="day">${esc(dayLabel(x.date))}</p>`;last=x.date}h+=txRow(x)});return h||`<p class="empty">${emptyMsg}</p>`}
 function renderHome(c){
- setHTML($('#salcard'),c.salary?'':`<form class="card" id="salform"><h2>نزل راتبك؟</h2>
-  <p class="muted">اكتب المبلغ اللي نزل فعلًا هذا الشهر، مع الأوفر تايم والخصومات.</p>
-  <div class="row"><input id="salamt" class="grow" type="number" inputmode="decimal" min="0" step="any" placeholder="مبلغ الراتب" aria-label="مبلغ الراتب"><button class="pri">حفظ</button></div></form>`);
- const inc=c.income||0,tot=Math.max(inc,c.billT+c.saveT+c.spent,1),sv=S.settings.save;
- const parts=[['🧾 الالتزامات',c.billT,'var(--brown)'],['🐷 توفير',c.saveT,'var(--green)'],['🛍️ صرفت',c.spent,'var(--ink)'],[c.left<0?'تجاوزت':'الباقي',Math.abs(c.left),c.left<0?'var(--mag)':'var(--save)']];
- setHTML($('#flowcard'),`<div class="row sp"><h3>💰 راتبك هذا الشهر</h3><span class="row" style="gap:4px"><b>${fmt(inc)}</b><button type="button" class="ghost ib" id="esal" aria-label="غيّر الراتب" title="غيّر الراتب">${ic('pencil')}</button></span></div>
+ const inc=c.income||0,sv=S.settings.save,sm=saveMode||sv?.mode||'pct';
+ setHTML($('#salcard'),(c.salary?`<div class="row sp"><h3>💰 راتبك هذا الشهر</h3><span class="row" style="gap:4px"><b>${fmt(c.salary)}</b><button type="button" class="ghost ib" id="esal" aria-label="غيّر الراتب" title="غيّر الراتب">${ic('pencil')}</button></span></div>`
+  :`<form id="salform" style="display:grid;gap:10px"><h3>💰 نزل راتبك؟</h3>
+  <div class="bill"><input id="salamt" type="number" inputmode="decimal" min="0" step="any" placeholder="مبلغ الراتب" aria-label="مبلغ الراتب"><button class="pri ib" aria-label="حفظ">${ic('check')}</button></div></form>`)
+  +(c.extra?`<div class="row sp"><span>🎉 دخل إضافي</span><b>${fmt(c.extra)}</b></div>`:'')
+  +`<button type="button" data-addinc="i-bonus" style="justify-self:start">+ 🎉 دخل إضافي</button>`);
+ setHTML($('#savecard'),c.saveT&&!editSave?`<div class="row sp"><h3>🪙 توفيرك الشهري</h3><span class="row" style="gap:4px"><b>${fmt(c.saveT)}</b>${sv.mode==='pct'?`<span class="muted num">(${sv.v}%)</span>`:''}<button type="button" class="ghost ib" id="esave" aria-label="غيّر التوفير">${ic('pencil')}</button></span></div>`
+  :`<form id="saveform" style="display:grid;gap:12px"><h3>🪙 كم تبي توفر كل شهر؟</h3>
+   <div class="seg" id="savemode"><button type="button" data-smode="pct" class="${sm==='pct'?'on':''}">نسبة %</button><button type="button" data-smode="amt" class="${sm==='amt'?'on':''}">مبلغ ${esc(cur())}</button></div>
+   <div class="bill"><input id="savev" type="number" inputmode="decimal" min="0" step="any" value="${sv&&sv.mode===sm&&+sv.v||''}" placeholder="${sm==='pct'?'مثلًا 20':'مثلًا 2000'}" aria-label="مقدار التوفير"><button class="pri ib" aria-label="حفظ">${ic('check')}</button></div>
+   ${sm==='pct'?`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${[10,15,20,30].map(n=>`<button type="button" data-spct="${n}" class="num">${n}%</button>`).join('')}</div>`:''}</form>`);
+ const tot=Math.max(inc,c.billT+c.saveT+c.spent,1);
+ const parts=[['🧾 الالتزامات',c.billT,'var(--brown)'],['🪙 توفير',c.saveT,'var(--green)'],['🛍️ صرفت',c.spent,'var(--ink)'],[c.left<0?'⚠️ تجاوزت':'✅ الباقي',Math.abs(c.left),c.left<0?'var(--mag)':'var(--save)']];
+ setHTML($('#flowcard'),`<h3>ملخص الشهر</h3>
   <div class="flow">${parts.slice(0,3).concat(c.left>0?[parts[3]]:[]).map(([n,v,col])=>`<i style="width:${v/tot*100}%;background:${col}"></i>`).join('')}</div>
-  <div class="legend">${c.extra?`<div><span class="dot" style="background:var(--brown);opacity:.5"></span><span>منها دخل إضافي</span><b>${fmt(c.extra)}</b></div>`:''}
-  ${parts.map(([n,v,col],i)=>i===1&&!c.saveT?'':`<div><span class="dot" style="background:${col}"></span><span>${n}${i===1&&sv.mode==='pct'?` <span class="muted num">${sv.v}%</span>`:''}</span><b>${fmt(v)}</b>${i===1?`<button type="button" class="ghost ib" id="esave" aria-label="غيّر التوفير" style="height:32px;min-height:32px">${ic('pencil')}</button>`:''}</div>`).join('')}</div>
-  ${c.saveT&&!editSave?'':`<form id="saveform" style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px"><b>🐷 كم تبي توفر كل شهر؟</b>
-   <div class="bill"><input id="savev" type="number" inputmode="decimal" min="0" step="any" value="${+sv?.v||''}" placeholder="${(sv?.mode||'pct')==='pct'?'مثلًا 20':'مثلًا 2000'}" aria-label="مقدار التوفير">
-   <div class="kseg" id="savemode"><button type="button" data-smode="pct" class="${(sv?.mode||'pct')==='pct'?'on':''}">%</button><button type="button" data-smode="amt" class="${sv?.mode==='amt'?'on':''}">${esc(cur())}</button></div>
-   <button class="pri ib" aria-label="حفظ">${ic('check')}</button></div>
-   <div class="chips">${[10,15,20,30].map(n=>`<button type="button" data-spct="${n}">${n}%</button>`).join('')}</div></form>`}
-  ${bills().length?'':`<button type="button" data-go="bills">+ 🧾 التزاماتك الشهرية</button>`}
-  <button type="button" class="ghost" data-addinc="i-bonus">+ 🎉 دخل إضافي</button>`);
- $('#recent').innerHTML=listHTML(c.exp.sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)).slice(0,5),'ما سجّلت مصاريف للحين. اضغط «سجّل مصروف».');
+  <div class="legend">${parts.map(([n,v,col],i)=>i===1&&!c.saveT?'':`<div><span class="dot" style="background:${col}"></span><span>${n}</span><b>${fmt(v)}</b></div>`).join('')}</div>`);
+ $('#recent').innerHTML=listHTML(c.exp.sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)).slice(0,5),'ما سجّلت مصاريف للحين. اضغط ➕.');
 }
 function renderBills(c){
  const t=c.billT;$('#billtotal').innerHTML=fmt(t);
@@ -463,7 +464,7 @@ function renderReport(){
  $('#pstats').innerHTML=`<div class="stat"><span class="muted">الدخل</span><b>${fmt(c.income)}</b></div>
   <div class="stat"><span class="muted">الالتزامات</span><b>${fmt(c.billT)}</b></div>
   <div class="stat"><span class="muted">المصاريف</span><b>${fmt(c.spent)}</b></div>
-  <div class="stat hl ${saved<0?'neg':''}"><span class="muted">${saved<0?'تجاوزت':poff===0?'🐷 توفير متوقع':'🐷 وفّرت'}</span><b>${fmt(Math.abs(saved))}</b>${c.saveT?`<span class="muted" style="font-size:12px">هدفك ${fmt(c.saveT)} ${saved>=c.saveT?'✅':''}</span>`:''}</div>`;
+  <div class="stat hl ${saved<0?'neg':''}"><span class="muted">${saved<0?'تجاوزت':poff===0?'🪙 توفير متوقع':'🪙 وفّرت'}</span><b>${fmt(Math.abs(saved))}</b>${c.saveT?`<span class="muted" style="font-size:12px">هدفك ${fmt(c.saveT)} ${saved>=c.saveT?'✅':''}</span>`:''}</div>`;
  const base=c.income||c.billT+c.spent||1;
  const rows=[['الالتزامات',c.billT,'var(--brown)'],...Object.entries(c.byCat).sort((a,b)=>b[1]-a[1]).map(([id,v])=>{const k=catOf(id);return[k.name,v,k.color]})];
  if(saved>0)rows.push(['وفّرت',saved,'var(--save)']);
@@ -542,7 +543,7 @@ function renderGoals(){
 setInterval(()=>{if(view==='wait'&&S.settings)renderWait()},30000);
 
 /* sheet */
-let editSave=false;
+let editSave=false,saveMode=null;
 let edit=null,ftype='exp',fcat=null,buyWish=null;
 const listFor=()=>ftype==='inc'?INC_CHIPS:cats();
 function chips(){const l=listFor().slice();if(fcat&&!l.some(k=>k.id===fcat)){const k=catOf(fcat);l.push({...k,id:fcat})}
@@ -592,8 +593,8 @@ document.addEventListener('click',e=>{
   setTimeout(()=>{if(b.classList.contains('arm')){b.classList.remove('arm');b.innerHTML=b.dataset.orig}},3500);return}
  if(d.wdel){const w=S.wish.find(x=>x.id===d.wdel);if(!w)return;delK('wish',w.id);toast('انحذف',()=>putK('wish',w));return}
  if(d.gdel){const g=S.goal.find(x=>x.id===d.gdel);if(!g)return;delK('goal',g.id);toast('انحذف الهدف',()=>putK('goal',g));return}
- if(d.smode){const v=+($('#savev')?.value)||0;putSettings({...S.settings,save:{mode:d.smode,v:S.settings.save?.mode===d.smode?v||S.settings.save.v:v}});editSave=true;return}
- if(d.spct){editSave=false;putSettings({...S.settings,save:{mode:'pct',v:+d.spct}});toast('🐷 بنحجز '+d.spct+'% من راتبك للتوفير');return}
+ if(d.smode){saveMode=d.smode;editSave=true;render();return}
+ if(d.spct){editSave=false;saveMode=null;putSettings({...S.settings,save:{mode:'pct',v:+d.spct}});toast('🪙 بنحجز '+d.spct+'% من راتبك للتوفير');return}
  if(d.bkind){setBills(bills().map(b=>b.id!==d.bkind?b:{...b,kind:d.k,start:b.start||(d.k==='limit'?pkey(period()):'')}));return}
  if(d.bdel){const old=bills();setBills(old.filter(x=>x.id!==d.bdel));toast('انحذف الالتزام',()=>setBills(old));return}
  switch(b.id){
@@ -616,9 +617,9 @@ $('#hero').addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='we
  const a=+$('#w-sal').value;if(!(a>0)){$('#w-sal').focus();return}
  view='home';S.settings={payday:+$('#w-day').value||27,paydays:{},currency:'ر.س',cats:DEF_CATS,bills:[]};
  putSettings(S.settings);saveSalary(a);toast('ممتاز! الحين أضف التزاماتك الشهرية');setTimeout(()=>go('bills'),400)});
-$('#flowcard').addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='saveform')return;
- const v=+$('#savev').value||0,mode=$('#savemode .on')?.dataset.smode||'pct';editSave=false;$('#savev').blur();
- putSettings({...S.settings,save:{mode,v:mode==='pct'?Math.min(100,v):v}});toast(v?'🐷 انحفظ هدف التوفير':'شلنا التوفير')});
+$('#savecard').addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='saveform')return;
+ const v=+$('#savev').value||0,mode=$('#savemode .on')?.dataset.smode||'pct';editSave=false;saveMode=null;$('#savev').blur();
+ putSettings({...S.settings,save:{mode,v:mode==='pct'?Math.min(100,v):v}});toast(v?'🪙 انحفظ هدف التوفير':'شلنا التوفير')});
 $('#salcard').addEventListener('submit',e=>{e.preventDefault();const a=+$('#salamt').value;if(!(a>0)){$('#salamt').focus();return}saveSalary(a);toast('سجّلنا راتبك')});
 $('#txform').addEventListener('submit',e=>{e.preventDefault();
  const a=+$('#f-amt').value;if(!(a>0)){$('#f-amt').focus();return}
