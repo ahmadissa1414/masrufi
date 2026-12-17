@@ -126,14 +126,12 @@ nav.tabs button.on{color:var(--ink);font-weight:700;border-top-color:var(--mag)}
 nav.tabs button.on svg{color:var(--mag)}
 #fab{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));border-radius:50%;background:var(--mag);color:#fff;width:64px;height:64px;padding:0;display:grid;place-items:center;box-shadow:0 6px 18px #0003;z-index:51}
 #fab svg{width:32px;height:32px;stroke-width:2.6}
-.sum{position:fixed;inset-inline:0;margin-inline:auto;max-width:640px;bottom:calc(65px + max(6px,env(safe-area-inset-bottom,0px)));z-index:49;background:var(--card);border-top:1px solid var(--line);padding:10px 14px 8px;display:grid;gap:8px;box-shadow:0 -4px 14px #0000001f}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
 .sum[hidden]{display:none}
 .sum .flow{height:10px;border-radius:5px}
 .sum .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px;text-align:center}
 .sum .cols span{display:block;font-size:12px;color:var(--soft);white-space:nowrap}
 .sum .cols b{font-size:15px;white-space:nowrap}
-body.home main{padding-bottom:calc(240px + env(safe-area-inset-bottom,0px))}
-body.home #fab{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .grp{display:grid;gap:6px}
 .gh{font-size:13px;color:var(--soft);font-weight:600;padding:0 6px}
 .gf{font-size:13px;color:var(--soft);padding:0 6px;line-height:1.5}
