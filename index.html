@@ -103,8 +103,9 @@ section[data-v].on{display:grid;gap:16px}
 nav.tabs{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:50;padding-bottom:max(6px,env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px #0000001a}
 nav.tabs[hidden]{display:none}
 nav.tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:640px}
-nav.tabs button{background:none;border-radius:0;display:grid;place-items:center;padding:10px 2px;color:var(--soft);min-height:60px;border-top:3px solid transparent}
-nav.tabs button svg{width:28px;height:28px}
+nav.tabs button{background:none;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px 6px;color:var(--soft);min-height:62px;border-top:3px solid transparent;font-size:12px;font-weight:500;line-height:1.2}
+nav.tabs button svg{width:25px;height:25px}
+nav.tabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 nav.tabs button *{pointer-events:none}
 nav.tabs button.on{color:var(--ink);font-weight:700;border-top-color:var(--mag)}
 nav.tabs button.on svg{color:var(--mag)}
@@ -287,7 +288,7 @@ const emo=id=>EMO[id]||'📦';
 const billEmo=n=>([[/كهرب/,'⚡'],[/اتصال|انترنت|إنترنت|جوال/,'📱'],[/قرض|بنك/,'🏦'],[/إيجار|ايجار|سكن/,'🏠'],[/مياه|موية|ماء/,'💧'],[/سيار/,'🚗'],[/اشتراك/,'📺']].find(([r])=>r.test(n))||[0,'🧾'])[1];
 const TABS=[['home','الرئيسية','<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>'],
  ['bills','الالتزامات','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'],
- ['report','وين راحت فلوسي','<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/>'],
+ ['report','فلوسي','<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/>'],
  ['wait','التريّث','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'],
  ['goals','الأهداف','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>']];
 
@@ -345,7 +346,7 @@ function calc(off=0){
 
 /* render */
 function setHTML(el,h){const a=document.activeElement;if(a&&el.contains(a)&&a.matches('input,select'))return;el.innerHTML=h}
-$('#tabs').innerHTML=TABS.map(([k,n,ic])=>`<button type="button" data-go="${k}" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></button>`).join('');
+$('#tabs').innerHTML=TABS.map(([k,n,ic])=>`<button type="button" data-go="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${n}</span></button>`).join('');
 function go(v){if(!['home','bills','report','wait','goals','settings','paydays'].includes(v))v='home';
  if(v==='report'&&view!=='report')poff=0;if(v==='paydays'&&view!=='paydays')year=new Date().getFullYear();
  view=v;render();try{scrollTo({top:0})}catch(e){}
