@@ -179,6 +179,7 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
    </form>
    <div id="wishlist"></div>
   </div>
+  <div class="card" id="pushcard"></div>
   <div class="card" id="wishstat"></div>
  </section>
 
@@ -443,7 +444,39 @@ function renderPaydays(){
 }
 
 const waitH=()=>+S.settings?.waitHours||48;
+/* push notifications (standalone app only) */
+const PK='masrufi.push',PC='masrufi.pushcfg';
+let PUSH='',VKEY='';try{const c=JSON.parse(localStorage.getItem(PC)||'{}');PUSH=c.url||'';VKEY=c.key||''}catch(e){}
+async function loadPushCfg(){if(window.claude)return;
+ for(const u of ['push.json','https://raw.githubusercontent.com/ahmadissa1414/masrufi/main/push.json']){
+  try{const j=await (await fetch(u,{cache:'no-store'})).json();if(j&&/^https:\/\/[a-z0-9.-]+\.workers\.dev$/.test(j.url||'')){
+   const k=await (await fetch(j.url+'/',{cache:'no-store'})).json();if(k&&k.key){PUSH=j.url;VKEY=k.key;try{localStorage.setItem(PC,JSON.stringify({url:PUSH,key:VKEY}))}catch(e){}if(view==='wait')renderPush()}return}}catch(e){}}}
+const pushId=()=>{try{return localStorage.getItem(PK)||''}catch(e){return ''}};
+const canPush=()=>!window.claude&&PUSH.startsWith('https')&&!!VKEY&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function renderPush(){const el=$('#pushcard');
+ if(window.claude){el.innerHTML='<h3>الإشعارات</h3><p class="muted">الإشعارات تشتغل في النسخة المستقلة بس، اللي تفتحها من أيقونتها في الشاشة الرئيسية.</p>';return}
+ if(!PUSH&&!window.claude){el.innerHTML='<h3>الإشعارات</h3><p class="muted">خادم الإشعارات لسه ما اشتغل. أول ما يجهز يطلع لك هنا زر التفعيل.</p>';return}
+ if(!canPush()||(/iPhone|iPad/.test(navigator.userAgent)&&!standalone())){el.innerHTML='<h3>الإشعارات</h3><p class="muted">عشان توصلك إشعارات: افتح التطبيق من أيقونته في الشاشة الرئيسية (مو من Safari)، ولازم نظام الآيفون يكون iOS 16.4 أو أحدث.</p>';return}
+ const on=pushId()&&Notification.permission==='granted';
+ el.innerHTML=on?'<div class="row sp"><h3>الإشعارات شغالة</h3><button type="button" id="pushtest">جرّب إشعار</button></div><p class="muted">خلال مهلة كل غرض توصلك ٤ إشعارات: سؤال، وتكلفته وعيوبه، ونصيحة، وآخرها لما تخلص المهلة. ما نرسل شي بين ١١ الليل و٨ الصبح.</p>'
+  :'<h3>فعّل الإشعارات</h3><p class="muted">خلال مهلة كل غرض توصلك أسئلة ونصايح وعيوب تساعدك تقرر.</p><button type="button" class="pri" id="pushon">فعّل الإشعارات</button>';
+}
+async function api(path,body){const r=await fetch(PUSH+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
+const vkey=()=>{let x=VKEY.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';return Uint8Array.from(atob(x),c=>c.charCodeAt(0))};
+async function enablePush(){try{
+ const perm=await Notification.requestPermission();if(perm!=='granted'){toast('ما سمحت بالإشعارات. تقدر تسمح لها من إعدادات الآيفون ← الإشعارات ← مصروفي');return}
+ const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vkey()});
+ const res=await api('/subscribe',{id:pushId()||undefined,sub:sub.toJSON()});localStorage.setItem(PK,res.id);
+ for(const w of S.wish.filter(w=>w.status==='wait'))await schedPush(w);
+ renderPush();toast('تفعّلت الإشعارات');
+}catch(e){toast('ما قدرنا نفعّل الإشعارات، حاول مرة ثانية')}}
+async function schedPush(w){const id=pushId();if(!id||!canPush())return;try{await api('/schedule',{id,wish:{id:w.id,name:w.name,price:+w.price||0,added:w.added,hours:waitH(),perDay:Math.round(calc().perDay)}})}catch(e){}}
+async function cancelPush(wid){const id=pushId();if(!id||!canPush())return;try{await api('/cancel',{id,wishId:wid})}catch(e){}}
+
 function renderWait(){
+ renderPush();
  const now=Date.now(),hrs=waitH(),pend=S.wish.filter(w=>w.status==='wait').sort((a,b)=>a.added-b.added);
  $('#wishlist').innerHTML=pend.length?pend.map(w=>{const end=w.added+hrs*36e5,ready=now>=end,rem=Math.max(0,end-now);
   const hh=Math.floor(rem/36e5),mm=Math.floor(rem%36e5/6e4);
@@ -506,13 +539,15 @@ document.addEventListener('click',e=>{
  if(d.t){setType(d.t);return}
  if(d.sugg){$('#bname').value=d.sugg;$('#bamt').focus();return}
  if(d.wbuy){const w=S.wish.find(x=>x.id===d.wbuy);if(!w)return;openSheet();buyWish=w;$('#f-amt').value=w.price||'';$('#f-note').value=w.name;$('#sheettitle').textContent='اشتريته: سجّله كمصروف';warn();return}
- if(d.wskip){const w=S.wish.find(x=>x.id===d.wskip);if(!w)return;putK('wish',{...w,status:'skip',done:Date.now()});toast('أحسنت! وفّرت '+nf(+w.price||0)+' '+cur(),()=>putK('wish',w));return}
+ if(d.wskip){const w=S.wish.find(x=>x.id===d.wskip);if(!w)return;putK('wish',{...w,status:'skip',done:Date.now()});cancelPush(w.id);toast('أحسنت! وفّرت '+nf(+w.price||0)+' '+cur(),()=>{putK('wish',w);schedPush(w)});return}
  if(d.gdel){const g=S.goal.find(x=>x.id===d.gdel);if(!g)return;delK('goal',g.id);toast('انحذف الهدف',()=>putK('goal',g));return}
  if(d.bdel){const old=bills();setBills(old.filter(x=>x.id!==d.bdel));toast('انحذف الالتزام',()=>setBills(old));return}
  switch(b.id){
   case 'gear':go(view==='settings'||view==='paydays'?'home':'settings');return;
   case 'fab':openSheet();return;
-  case 'towait':{const a=+$('#f-amt').value;putK('wish',{id:uid(),name:$('#f-note').value.trim()||catOf(fcat).name,price:a,added:Date.now(),status:'wait'});closeSheet();go('wait');toast('انضاف لقائمة التريّث');return}
+  case 'pushon':enablePush();return;
+  case 'pushtest':api('/test',{id:pushId()}).then(()=>toast('أرسلنا إشعار تجربة'),()=>toast('ما وصل، جرّب تفعّل الإشعارات من جديد'));return;
+  case 'towait':{const a=+$('#f-amt').value,w={id:uid(),name:$('#f-note').value.trim()||catOf(fcat).name,price:a,added:Date.now(),status:'wait'};putK('wish',w);schedPush(w);closeSheet();go('wait');toast('انضاف لقائمة التريّث');return}
   case 'close':closeSheet();return;
   case 'deltx':{const x=edit;del(x.id);closeSheet();toast('انحذفت العملية',()=>put(x));return}
   case 'pprev':poff--;renderReport();return;
@@ -531,11 +566,11 @@ $('#txform').addEventListener('submit',e=>{e.preventDefault();
  const dt=$('#f-date').value||today();
  if(!edit&&ftype==='inc'&&fcat==='i-sal'){saveSalary(a,dt);closeSheet();toast('سجّلنا راتبك');return}
  put({id:edit?.id||uid(),type:ftype,amount:a,cat:fcat,note:$('#f-note').value.trim(),date:dt,ts:edit?.ts||Date.now()});
- if(buyWish&&!edit){putK('wish',{...buyWish,status:'buy',done:Date.now()});buyWish=null}
+ if(buyWish&&!edit){putK('wish',{...buyWish,status:'buy',done:Date.now()});cancelPush(buyWish.id);buyWish=null}
  closeSheet();toast(edit?'تعدّلت':'انحفظ')});
 ['#f-amt','#f-date'].forEach(s=>$(s).addEventListener('input',warn));
 $('#addwish').addEventListener('submit',e=>{e.preventDefault();const n=$('#wname').value.trim();if(!n){$('#wname').focus();return}
- putK('wish',{id:uid(),name:n,price:+$('#wprice').value||0,added:Date.now(),status:'wait'});$('#wname').value='';$('#wprice').value='';toast('تأجّل '+waitH()+' ساعة')});
+ const w={id:uid(),name:n,price:+$('#wprice').value||0,added:Date.now(),status:'wait'};putK('wish',w);schedPush(w);$('#wname').value='';$('#wprice').value='';toast('تأجّل '+waitH()+' ساعة')});
 $('#addgoal').addEventListener('submit',e=>{e.preventDefault();const n=$('#gname').value.trim(),t=+$('#gtarget').value;if(!n){$('#gname').focus();return}if(!(t>0)){$('#gtarget').focus();return}
  putK('goal',{id:uid(),name:n,target:t,saved:0});$('#gname').value='';$('#gtarget').value=''});
 $('#goallist').addEventListener('submit',e=>{e.preventDefault();const f=e.target,g=S.goal.find(x=>x.id===f.dataset.gadd),i=f.querySelector('input'),v=+i.value;if(!g||!v)return;
@@ -590,6 +625,7 @@ if(window.claude)$('#dlbk').hidden=true;
 {const h=location.hash.slice(1);view=h==='prefs'?'settings':['bills','report','wait','goals','paydays'].includes(h)?h:'home'}
 render();
 connect().catch(()=>{});
+loadPushCfg();
 if(!window.claude){try{navigator.storage?.persist?.()}catch(e){}
  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 }

@@ -1,0 +1,12 @@
+name = "masrufi-push"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+workers_dev = true
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+VAPID_SUB = "https://ahmadissa1414.github.io/masrufi/"
+
+# kv_namespaces is added by the deploy workflow
