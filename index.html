@@ -530,7 +530,7 @@ function renderWait(){
  const sk=S.wish.filter(w=>w.status==='skip'),bo=S.wish.filter(w=>w.status==='buy');
  $('#wishstat').innerHTML=`<h3>وفّرت بالتريّث</h3><p class="big" style="font-size:40px"><span class="num">${nf(sk.reduce((a,w)=>a+(+w.price||0),0))}</span> <span style="font-size:.45em">${esc(cur())}</span></p>
   <p class="muted">تركت <span class="num">${sk.length}</span> غرض واشتريت <span class="num">${bo.length}</span> بعد التفكير.</p>
-  ${sk.slice(-6).reverse().map(w=>`<div class="row sp"><span>${esc(w.name)}</span><span class="muted">${fmt(w.price)}</span></div>`).join('')}`;
+  ${sk.slice().reverse().map(w=>`<div class="row sp" style="flex-wrap:nowrap"><span style="flex:1">${esc(w.name)}</span><span class="muted">${fmt(w.price)}</span><button type="button" class="ghost ib" data-wdel="${esc(w.id)}" aria-label="حذف ${esc(w.name)}" style="height:40px;min-height:40px">${ic('trash')}</button></div>`).join('')}`;
 }
 function renderGoals(){
  setHTML($('#goallist'),S.goal.length?S.goal.map(g=>{const p=g.target?Math.min(100,g.saved/g.target*100):0;
@@ -585,6 +585,7 @@ document.addEventListener('click',e=>{
  if(d.sugg){$('#bname').value=d.sugg;$('#bamt').focus();return}
  if(d.wbuy){const w=S.wish.find(x=>x.id===d.wbuy);if(!w)return;openSheet();buyWish=w;$('#f-amt').value=w.price||'';$('#f-note').value=w.name;$('#sheettitle').textContent='اشتريته: سجّله كمصروف';warn();return}
  if(d.wskip){const w=S.wish.find(x=>x.id===d.wskip);if(!w)return;putK('wish',{...w,status:'skip',done:Date.now()});cancelPush(w.id);toast('أحسنت! وفّرت '+nf(+w.price||0)+' '+cur(),()=>{putK('wish',w);schedPush(w)});return}
+ if(d.wdel){const w=S.wish.find(x=>x.id===d.wdel);if(!w)return;delK('wish',w.id);toast('انحذف',()=>putK('wish',w));return}
  if(d.gdel){const g=S.goal.find(x=>x.id===d.gdel);if(!g)return;delK('goal',g.id);toast('انحذف الهدف',()=>putK('goal',g));return}
  if(d.smode){const v=+($('#savev')?.value)||0;putSettings({...S.settings,save:{mode:d.smode,v:S.settings.save?.mode===d.smode?v||S.settings.save.v:v}});editSave=true;return}
  if(d.spct){editSave=false;putSettings({...S.settings,save:{mode:'pct',v:+d.spct}});toast('🐷 بنحجز '+d.spct+'% من راتبك للتوفير');return}
