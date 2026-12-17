@@ -421,7 +421,7 @@ function render(){
  document.body.classList.toggle('home',has&&view==='home');$('#flowcard').hidden=!(has&&view==='home');
  if(!has){renderWelcome();return}
  const c=calc();
- $('#sub').textContent='📅 '+c.p.label+' · '+dshort(c.p.s)+' – '+dshort(c.p.e);
+ $('#sub').textContent=mname(c.p.e)+' '+c.p.e.getFullYear();
  renderHero(c);
  if(view==='home')renderHome(c);
  if(view==='bills')renderBills(c);
