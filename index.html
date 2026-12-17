@@ -90,6 +90,14 @@ section[data-v].on{display:grid;gap:16px}
 .pnav h2{text-align:center;flex:1}
 .pnav button{width:48px;padding:0;font-size:22px}
 .bill{display:flex;align-items:center;gap:8px}
+.bitem{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.bitem:last-child{border-bottom:0}
+.bitem.done{opacity:.55}
+.kseg{display:inline-grid;grid-template-columns:1fr 1fr;background:var(--track);border-radius:10px;padding:3px;gap:3px}
+.kseg button{min-height:36px;padding:4px 12px;font-size:14px;background:none;border-radius:8px}
+.kseg button.on{background:var(--card);box-shadow:0 1px 4px #0002}
+.mrange{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+.mrange input{width:auto;flex:1 1 130px;min-height:42px;font-size:15px}
 .bill input:first-child,.bill input[data-bname]{flex:1 1 auto}
 .bill input.amtf{flex:0 0 110px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -154,6 +162,7 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
  <section data-v="bills">
   <div class="card">
    <h2>التزاماتك الشهرية</h2>
+   <p class="muted">تضيفها مرة وحدة وتنخصم كل شهر لحالها. ♾️ ثابت دايم، 📅 لمدة (مثل الأقساط) تختفي لما تخلص.</p>
    <div class="stats"><div class="stat"><span class="muted">المجموع</span><b id="billtotal"></b></div><div class="stat"><span class="muted">من راتبك</span><b id="billpct"></b></div></div>
    <div id="billlist" style="display:grid;gap:8px"></div>
    <form id="addbill" class="bill">
@@ -330,13 +339,17 @@ function period(off=0){
  const nx=payDate(s.getFullYear(),s.getMonth()+1),e=new Date(nx.getFullYear(),nx.getMonth(),nx.getDate()-1);
  return{s,e,nx,sk:ds(s),ek:ds(e),total:Math.round((e-s)/864e5)+1,left:Math.round((e-t0)/864e5)+1,label:'شهر '+mname(e)};
 }
+const pkey=p=>mkey(p.e.getFullYear(),p.e.getMonth());
+const mdiff=(a,b)=>{const[ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return(by*12+bm)-(ay*12+am)};
+const bActive=(b,k)=>b.kind!=='limit'||((!b.start||b.start<=k)&&(!b.end||k<=b.end));
+const activeBills=k=>bills().filter(b=>bActive(b,k));
 const sum=a=>a.reduce((s,x)=>s+(+x.amount||0),0);
 function calc(off=0){
  const p=period(off),t=today();
  const inP=S.tx.filter(x=>x.date>=p.sk&&x.date<=p.ek);
  const exp=inP.filter(x=>x.type!=='inc'),inc=inP.filter(x=>x.type==='inc');
  const salary=sum(inc.filter(x=>x.cat==='i-sal')),income=sum(inc),extra=income-salary;
- const billT=sum(bills()),spent=sum(exp);
+ const billT=sum(activeBills(pkey(p))),spent=sum(exp);
  const left=income-billT-spent;
  const spentToday=sum(exp.filter(x=>x.date===t)),spentBefore=sum(exp.filter(x=>x.date<t));
  const perDay=off?0:Math.max(0,(income-billT-spentBefore)/Math.max(1,p.left));
@@ -421,10 +434,18 @@ function renderHome(c){
 function renderBills(c){
  const t=c.billT;$('#billtotal').innerHTML=fmt(t);
  $('#billpct').innerHTML=c.income?`<span class="num">${Math.round(t/c.income*100)}%</span>`:'<span class="muted">سجّل راتبك</span>';
- setHTML($('#billlist'),bills().length?bills().map(b=>`<div class="bill"><span class="emo">${billEmo(b.name)}</span>
+ const k=pkey(c.p),mn=k=>pd(k+'-01').toLocaleDateString(AR,{month:'short',year:'numeric'});
+ setHTML($('#billlist'),bills().length?bills().map(b=>{const lim=b.kind==='limit',done=lim&&b.end&&k>b.end,soon=lim&&b.start&&k<b.start;
+  let prog='';if(lim&&b.start&&b.end&&mdiff(b.start,b.end)>=0){const n=mdiff(b.start,b.end)+1,paid=Math.max(0,Math.min(n,mdiff(b.start,k)+1)),rem=n-paid;
+   prog=`<div style="display:grid;gap:4px"><div class="row sp" style="font-size:14px"><span><b class="num">${paid}</b> من <b class="num">${n}</b> ${done?'✅ خلص':''}</span><span class="muted">${rem?`باقي <span class="num">${rem}</span> شهر · ${fmt(rem*(+b.amount||0))}`:''}</span></div><div class="bar"><i style="width:${paid/n*100}%;background:var(--save)"></i></div></div>`}
+  return `<div class="bitem ${done?'done':''}"><div class="bill"><span class="emo">${billEmo(b.name)}</span>
   <input data-bname="${esc(b.id)}" value="${esc(b.name)}" aria-label="اسم الالتزام">
   <input class="amtf" data-bamt="${esc(b.id)}" type="number" inputmode="decimal" min="0" step="any" value="${+b.amount||''}" aria-label="مبلغ ${esc(b.name)}">
-  <button type="button" class="ghost ib" data-bdel="${esc(b.id)}" aria-label="حذف ${esc(b.name)}">${ic('trash')}</button></div>`).join(''):'<p class="empty">ما أضفت التزامات. ابدأ بالكهرباء والاتصالات وأي قسط عليك.</p>');
+  <button type="button" class="ghost ib" data-bdel="${esc(b.id)}" aria-label="حذف ${esc(b.name)}">${ic('trash')}</button></div>
+  <div class="row"><div class="kseg"><button type="button" data-bkind="${esc(b.id)}" data-k="fixed" class="${lim?'':'on'}">♾️ ثابت</button><button type="button" data-bkind="${esc(b.id)}" data-k="limit" class="${lim?'on':''}">📅 لمدة</button></div>
+  ${soon?`<span class="muted">يبدأ ${esc(mn(b.start))}</span>`:''}</div>
+  ${lim?`<div class="mrange"><span>من</span><input type="month" data-bstart="${esc(b.id)}" value="${esc(b.start||'')}" aria-label="بداية ${esc(b.name)}"><span>إلى</span><input type="month" data-bend="${esc(b.id)}" value="${esc(b.end||'')}" aria-label="نهاية ${esc(b.name)}"></div>`:''}
+  ${prog}</div>`}).join(''):'<p class="empty">ما أضفت التزامات. ابدأ بالكهرباء والاتصالات وأي قسط عليك.</p>');
  const have=new Set(bills().map(b=>b.name));
  $('#billsugg').innerHTML=BILL_SUGG.filter(n=>!have.has(n)).map(n=>`<button type="button" data-sugg="${esc(n)}">${billEmo(n)} ${esc(n)}</button>`).join('');
 }
@@ -541,7 +562,7 @@ $('#toastundo').addEventListener('click',()=>{undoFn&&undoFn();undoFn=null;$('#t
 
 /* bills */
 const setBills=b=>putSettings({...S.settings,bills:b});
-function addBill(name,amt){if(!name)return;setBills([...bills(),{id:uid(),name,amount:+amt||0}])}
+function addBill(name,amt){if(!name)return;const lim=/قسط|قرض|تمويل/.test(name);setBills([...bills(),{id:uid(),name,amount:+amt||0,kind:lim?'limit':'fixed',start:lim?pkey(period()):'',end:''}]);if(lim)toast('حدّد إلى متى ينتهي القسط')}
 
 /* salary */
 function saveSalary(a,date){put({id:uid(),type:'inc',amount:a,cat:'i-sal',note:'',date:date||period().sk,ts:Date.now()})}
@@ -558,6 +579,7 @@ document.addEventListener('click',e=>{
  if(d.wbuy){const w=S.wish.find(x=>x.id===d.wbuy);if(!w)return;openSheet();buyWish=w;$('#f-amt').value=w.price||'';$('#f-note').value=w.name;$('#sheettitle').textContent='اشتريته: سجّله كمصروف';warn();return}
  if(d.wskip){const w=S.wish.find(x=>x.id===d.wskip);if(!w)return;putK('wish',{...w,status:'skip',done:Date.now()});cancelPush(w.id);toast('أحسنت! وفّرت '+nf(+w.price||0)+' '+cur(),()=>{putK('wish',w);schedPush(w)});return}
  if(d.gdel){const g=S.goal.find(x=>x.id===d.gdel);if(!g)return;delK('goal',g.id);toast('انحذف الهدف',()=>putK('goal',g));return}
+ if(d.bkind){setBills(bills().map(b=>b.id!==d.bkind?b:{...b,kind:d.k,start:b.start||(d.k==='limit'?pkey(period()):'')}));return}
  if(d.bdel){const old=bills();setBills(old.filter(x=>x.id!==d.bdel));toast('انحذف الالتزام',()=>setBills(old));return}
  switch(b.id){
   case 'gear':go(view==='settings'||view==='paydays'?'home':'settings');return;
@@ -595,8 +617,8 @@ $('#goallist').addEventListener('submit',e=>{e.preventDefault();const f=e.target
  i.value='';i.blur();putK('goal',{...g,saved:Math.max(0,(+g.saved||0)+v)})});
 $('#addbill').addEventListener('submit',e=>{e.preventDefault();const n=$('#bname').value.trim();if(!n){$('#bname').focus();return}
  addBill(n,$('#bamt').value);$('#bname').value='';$('#bamt').value=''});
-$('#billlist').addEventListener('change',e=>{const i=e.target,id=i.dataset.bname||i.dataset.bamt;if(!id)return;
- const l=bills().map(b=>b.id!==id?b:i.dataset.bamt?{...b,amount:+i.value||0}:{...b,name:i.value.trim()||b.name});i.blur();setBills(l)});
+$('#billlist').addEventListener('change',e=>{const i=e.target,d=i.dataset,id=d.bname||d.bamt||d.bstart||d.bend;if(!id)return;
+ const l=bills().map(b=>b.id!==id?b:d.bamt?{...b,amount:+i.value||0}:d.bstart?{...b,start:i.value||''}:d.bend?{...b,end:i.value||''}:{...b,name:i.value.trim()||b.name});i.blur();setBills(l)});
 document.addEventListener('change',e=>{const i=e.target;
  if(i.id==='s-wait'){putSettings({...S.settings,waitHours:+i.value||48});toast('انحفظ')}
  if(i.id==='s-payday'){putSettings({...S.settings,payday:+i.value||27});toast('انحفظ')}
