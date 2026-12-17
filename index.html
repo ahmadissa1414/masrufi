@@ -295,7 +295,7 @@ const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColo
 document.querySelectorAll('i[data-i]').forEach(e=>e.outerHTML=ic(e.dataset.i));
 const EMO={k0:'🍔',k1:'☕',k2:'🛒',k3:'⛽',k4:'🛍️',k5:'🎮',k6:'💊',k7:'🎁',k8:'📦','i-sal':'💰','i-bonus':'🎉','i-other':'➕','i-ot':'⏱️','i-second':'💼','i-free':'💻'};
 const emo=id=>EMO[id]||'📦';
-const billEmo=n=>([[/كهرب/,'⚡'],[/اتصال|انترنت|إنترنت|جوال/,'📱'],[/قرض|بنك/,'🏦'],[/إيجار|ايجار|سكن/,'🏠'],[/مياه|موية|ماء/,'💧'],[/سيار/,'🚗'],[/اشتراك/,'📺']].find(([r])=>r.test(n))||[0,'🧾'])[1];
+const billEmo=n=>([[/كهرب/,'⚡'],[/اتصال|انترنت|إنترنت|جوال/,'📱'],[/قرض|بنك/,'🏦'],[/إيجار|ايجار|سكن/,'🏠'],[/مياه|موية|ماء/,'💧'],[/سيار/,'🚗'],[/اشتراك/,'📺']].find(([r])=>r.test(n))||[0,'📌'])[1];
 const TABS=[['home','الرئيسية','<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>'],
  ['bills','الالتزامات','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'],
  ['report','فلوسي','<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/>'],
@@ -453,8 +453,7 @@ function renderBills(c){
   ${soon?`<span class="muted">يبدأ ${esc(mn(b.start))}</span>`:''}</div>
   ${lim?`<div class="mrange"><span>من</span><input type="month" data-bstart="${esc(b.id)}" value="${esc(b.start||'')}" aria-label="بداية ${esc(b.name)}"><span>إلى</span><input type="month" data-bend="${esc(b.id)}" value="${esc(b.end||'')}" aria-label="نهاية ${esc(b.name)}"></div>`:''}
   ${prog}</div>`}).join(''):'<p class="empty">ما أضفت التزامات. ابدأ بالكهرباء والاتصالات وأي قسط عليك.</p>');
- const have=new Set(bills().map(b=>b.name));
- $('#billsugg').innerHTML=BILL_SUGG.filter(n=>!have.has(n)).map(n=>`<button type="button" data-sugg="${esc(n)}">${billEmo(n)} ${esc(n)}</button>`).join('');
+ $('#billsugg').innerHTML=BILL_SUGG.map(n=>`<button type="button" data-sugg="${esc(n)}">${billEmo(n)} ${esc(n)}</button>`).join('')+'<button type="button" data-sugg="" data-other="1">📌 أخرى</button>';
 }
 function renderReport(){
  const c=calc(poff),p=c.p;
@@ -583,6 +582,7 @@ document.addEventListener('click',e=>{
  if(d.addinc){openSheet(null,d.addinc);return}
  if(d.cat){fcat=d.cat;chips();return}
  if(d.t){setType(d.t);return}
+ if(d.other){$('#bname').value='';$('#bname').focus();return}
  if(d.sugg){$('#bname').value=d.sugg;$('#bamt').focus();return}
  if(d.wbuy){const w=S.wish.find(x=>x.id===d.wbuy);if(!w)return;openSheet();buyWish=w;$('#f-amt').value=w.price||'';$('#f-note').value=w.name;$('#sheettitle').textContent='اشتريته: سجّله كمصروف';warn();return}
  if(d.wskip){const w=S.wish.find(x=>x.id===d.wskip);if(!w)return;putK('wish',{...w,status:'skip',done:Date.now()});cancelPush(w.id);toast('أحسنت! وفّرت '+nf(+w.price||0)+' '+cur(),()=>{putK('wish',w);schedPush(w)});return}
