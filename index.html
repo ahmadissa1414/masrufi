@@ -43,6 +43,13 @@ header.band{background:var(--sea);padding-top:max(14px,env(safe-area-inset-top,0
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand{font-weight:700;font-size:20px}
 .sub{font-size:14px;color:var(--soft)}
+.ib{width:48px;height:48px;padding:0;display:inline-grid;place-items:center;flex:none}
+svg.ic{width:22px;height:22px;flex:none}
+.ib[hidden]{display:none}
+.emo{font-size:22px;line-height:1;width:28px;text-align:center;flex:none}
+#catchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+#catchips button{flex-direction:column;justify-content:center;gap:2px;padding:6px 2px;font-size:12px;min-height:64px}
+#catchips button .emo{font-size:24px;width:auto}
 .icon{width:48px;height:48px;padding:0;display:grid;place-items:center;background:none;color:var(--ink)}
 .icon svg{width:26px;height:26px}
 main{padding-top:16px;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
@@ -83,7 +90,7 @@ section[data-v].on{display:grid;gap:16px}
 .pnav h2{text-align:center;flex:1}
 .pnav button{width:48px;padding:0;font-size:22px}
 .bill{display:flex;align-items:center;gap:8px}
-.bill input:first-child{flex:1 1 auto}
+.bill input:first-child,.bill input[data-bname]{flex:1 1 auto}
 .bill input.amtf{flex:0 0 110px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{font-weight:500;font-size:15px;display:flex;align-items:center;gap:6px;padding:6px 12px;min-height:44px;border:1.5px solid transparent}
@@ -96,12 +103,13 @@ section[data-v].on{display:grid;gap:16px}
 nav.tabs{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:50;padding-bottom:max(6px,env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px #0000001a}
 nav.tabs[hidden]{display:none}
 nav.tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:640px}
-nav.tabs button{background:none;border-radius:0;display:grid;justify-items:center;align-content:start;gap:2px;font-size:12px;line-height:1.25;font-weight:500;padding:8px 2px;color:var(--soft);min-height:60px;border-top:3px solid transparent}
-nav.tabs button svg{width:24px;height:24px}
+nav.tabs button{background:none;border-radius:0;display:grid;place-items:center;padding:10px 2px;color:var(--soft);min-height:60px;border-top:3px solid transparent}
+nav.tabs button svg{width:28px;height:28px}
 nav.tabs button *{pointer-events:none}
 nav.tabs button.on{color:var(--ink);font-weight:700;border-top-color:var(--mag)}
 nav.tabs button.on svg{color:var(--mag)}
-#fab{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));border-radius:30px;background:var(--mag);color:#fff;font-size:17px;padding:0 22px;min-height:56px;box-shadow:0 6px 18px #0003;z-index:51}
+#fab{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));border-radius:50%;background:var(--mag);color:#fff;width:64px;height:64px;padding:0;display:grid;place-items:center;box-shadow:0 6px 18px #0003;z-index:51}
+#fab svg{width:32px;height:32px;stroke-width:2.6}
 #fab[hidden]{display:none}
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;width:100%;max-width:560px;margin:auto auto 0;max-height:92vh}
 dialog::backdrop{background:#0008}
@@ -126,7 +134,7 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
  <div class="wrap">
   <div class="top">
    <div><p class="brand" id="title">مصروفي</p><p class="sub" id="sub"></p></div>
-   <button id="gear" type="button" style="background:color-mix(in srgb,var(--card) 70%,transparent);min-height:44px;padding:6px 16px">الإعدادات</button>
+   <button id="gear" type="button" class="ib" aria-label="الإعدادات" title="الإعدادات" style="background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:50%"><i data-i="gear"></i></button>
   </div>
   <div id="hero"></div>
  </div>
@@ -137,7 +145,7 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
   <div id="salcard"></div>
   <div class="card" id="flowcard"></div>
   <div class="card">
-   <div class="row sp"><h3>آخر مصاريفك</h3><button class="ghost" type="button" data-go="report">عرض الكل</button></div>
+   <div class="row sp"><h3>آخر مصاريفك</h3><button class="ghost ib" type="button" data-go="report" aria-label="عرض الكل" title="عرض الكل"><i data-i="more"></i></button></div>
    <div id="recent"></div>
   </div>
  </section>
@@ -145,13 +153,12 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
  <section data-v="bills">
   <div class="card">
    <h2>التزاماتك الشهرية</h2>
-   <p class="muted">المبالغ اللي تطلع منك كل شهر غصب: فواتير، أقساط، قروض، إيجار. تنخصم من راتبك أول ما ينزل.</p>
    <div class="stats"><div class="stat"><span class="muted">المجموع</span><b id="billtotal"></b></div><div class="stat"><span class="muted">من راتبك</span><b id="billpct"></b></div></div>
    <div id="billlist" style="display:grid;gap:8px"></div>
    <form id="addbill" class="bill">
     <input id="bname" placeholder="مثلًا: فاتورة الكهرباء" aria-label="اسم الالتزام">
     <input id="bamt" class="amtf" type="number" inputmode="decimal" min="0" step="any" placeholder="المبلغ" aria-label="المبلغ">
-    <button class="pri" aria-label="إضافة">إضافة</button>
+    <button class="pri ib" aria-label="إضافة"><i data-i="plus"></i></button>
    </form>
    <div class="chips" id="billsugg"></div>
   </div>
@@ -171,11 +178,10 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
  <section data-v="wait">
   <div class="card">
    <h2>قائمة التريّث</h2>
-   <p class="muted">قبل ما تشتري شي ما خططت له، حطه هنا. بعد انتهاء المهلة قرر: تشتريه أو تتركه. أغلب الرغبات تختفي لحالها.</p>
    <form id="addwish" class="bill">
     <input id="wname" placeholder="وش تبغى تشتري؟" aria-label="اسم الغرض">
     <input id="wprice" class="amtf" type="number" inputmode="decimal" min="0" step="any" placeholder="السعر" aria-label="السعر">
-    <button class="pri">أجّل</button>
+    <button class="pri ib" aria-label="أجّل" title="أجّل"><i data-i="hourglass"></i></button>
    </form>
    <div id="wishlist"></div>
   </div>
@@ -189,7 +195,7 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
    <form id="addgoal" class="bill">
     <input id="gname" placeholder="الهدف (مثلًا: طوارئ، سفر)" aria-label="اسم الهدف">
     <input id="gtarget" class="amtf" type="number" inputmode="decimal" min="0" step="any" placeholder="المبلغ" aria-label="المبلغ المطلوب">
-    <button class="pri">إضافة</button>
+    <button class="pri ib" aria-label="إضافة"><i data-i="plus"></i></button>
    </form>
   </div>
   <div id="goallist" style="display:grid;gap:16px"></div>
@@ -198,7 +204,7 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
  <section data-v="settings">
   <div class="card">
    <h2>الإعدادات</h2>
-   <button type="button" class="pri" data-go="paydays">مواعيد نزول الراتب خلال السنة</button>
+   <button type="button" class="pri" data-go="paydays" style="display:flex;gap:10px;justify-content:center;align-items:center"><i data-i="cal"></i>مواعيد الراتب خلال السنة</button>
    <label>يوم الراتب المعتاد<select id="s-payday"></select></label>
    <label>العملة<input id="s-cur" maxlength="6"></label>
    <label>مهلة التريّث<select id="s-wait"></select></label>
@@ -206,7 +212,7 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
   <div class="card">
    <h3>نسخة احتياطية</h3>
    <p class="muted" id="storemsg"></p>
-   <div class="row"><button id="dlbk" type="button" class="grow">تنزيل ملف</button><button id="copyall" type="button" class="grow">نسخ كنص</button></div>
+   <div class="row"><button id="dlbk" type="button" class="grow" style="display:flex;gap:8px;justify-content:center;align-items:center"><i data-i="down"></i>ملف</button><button id="copyall" type="button" class="grow" style="display:flex;gap:8px;justify-content:center;align-items:center"><i data-i="copy"></i>نسخ</button></div>
    <textarea id="dump" readonly hidden class="ta" aria-label="بياناتك كنص"></textarea>
    <details><summary>استرجاع بيانات</summary>
     <div style="display:grid;gap:10px;margin-top:8px">
@@ -224,20 +230,19 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
 
  <section data-v="paydays">
   <div class="card">
-   <div class="row sp"><h2>مواعيد الراتب</h2><button class="ghost" type="button" data-go="settings">رجوع</button></div>
-   <p class="muted">اختر يوم نزول الراتب لكل شهر. «المعتاد» ياخذ اليوم اللي محدده في الإعدادات. يتحفظ على طول.</p>
+   <div class="row sp"><h2>مواعيد الراتب</h2><button class="ghost ib" type="button" data-go="settings" aria-label="رجوع" title="رجوع"><i data-i="back"></i></button></div>
    <div class="pnav"><button type="button" id="yprev" aria-label="السنة السابقة">›</button><h2 id="ytitle" class="num"></h2><button type="button" id="ynext" aria-label="السنة اللي بعدها">‹</button></div>
    <div class="months" id="months"></div>
   </div>
  </section>
 </div></main>
 
-<button id="fab" type="button" hidden>+ سجّل مصروف</button>
+<button id="fab" type="button" hidden aria-label="سجّل مصروف" title="سجّل مصروف"><i data-i="plus"></i></button>
 <nav class="tabs" id="nav" hidden><div class="in" id="tabs"></div></nav>
 
 <dialog id="sheet">
  <form id="txform" method="dialog">
-  <div class="row sp"><h2 id="sheettitle">مصروف جديد</h2><button type="button" class="ghost" id="close">إغلاق</button></div>
+  <div class="row sp"><h2 id="sheettitle">مصروف جديد</h2><button type="button" class="ghost ib" id="close" aria-label="إغلاق"><i data-i="x"></i></button></div>
   <div class="seg" id="typeseg"><button type="button" data-t="exp" class="on">مصروف</button><button type="button" data-t="inc">دخل</button></div>
   <input id="f-amt" class="amtin" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="المبلغ" required>
   <div id="warn"></div>
@@ -246,7 +251,7 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
    <label class="grow">ملاحظة (اختياري)<input id="f-note"></label>
    <label style="flex:0 1 160px">التاريخ<input id="f-date" type="date"></label>
   </div>
-  <div class="row"><button class="pri grow" id="savetx">حفظ</button><button type="button" id="deltx" hidden>حذف</button></div>
+  <div class="row"><button class="pri grow" id="savetx" aria-label="حفظ" style="display:flex;justify-content:center;align-items:center"><i data-i="check"></i></button><button type="button" class="ib" id="deltx" hidden aria-label="حذف"><i data-i="trash"></i></button></div>
  </form>
 </dialog>
 
@@ -269,6 +274,17 @@ const DEF_CATS=['طعام ومطاعم','قهوة','بقالة','بنزين وم
 const INC=[['i-sal','الراتب'],['i-bonus','مكافأة'],['i-other','دخل إضافي'],['i-ot','أوفر تايم'],['i-second','راتب ثاني'],['i-free','عمل حر']].map(([id,name])=>({id,name,color:'#a8551b'}));
 const INC_CHIPS=INC.slice(0,3);
 const BILL_SUGG=['الكهرباء','الاتصالات والإنترنت','قسط القرض','الإيجار','المياه','قسط السيارة','اشتراكات'];
+const IC={gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M20 6L9 17l-5-5"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',
+ trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',pencil:'<path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+ hourglass:'<path d="M6 2h12M6 22h12M7 2v4l5 6 5-6V2M7 22v-4l5-6 5 6v4"/>',more:'<path d="M15 18l-6-6 6-6"/>',back:'<path d="M9 18l6-6-6-6"/>',
+ cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+ copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+document.querySelectorAll('i[data-i]').forEach(e=>e.outerHTML=ic(e.dataset.i));
+const EMO={k0:'🍔',k1:'☕',k2:'🛒',k3:'⛽',k4:'🛍️',k5:'🎮',k6:'💊',k7:'🎁',k8:'📦','i-sal':'💰','i-bonus':'🎉','i-other':'➕','i-ot':'⏱️','i-second':'💼','i-free':'💻'};
+const emo=id=>EMO[id]||'📦';
+const billEmo=n=>([[/كهرب/,'⚡'],[/اتصال|انترنت|إنترنت|جوال/,'📱'],[/قرض|بنك/,'🏦'],[/إيجار|ايجار|سكن/,'🏠'],[/مياه|موية|ماء/,'💧'],[/سيار/,'🚗'],[/اشتراك/,'📺']].find(([r])=>r.test(n))||[0,'🧾'])[1];
 const TABS=[['home','الرئيسية','<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>'],
  ['bills','الالتزامات','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'],
  ['report','وين راحت فلوسي','<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/>'],
@@ -329,7 +345,7 @@ function calc(off=0){
 
 /* render */
 function setHTML(el,h){const a=document.activeElement;if(a&&el.contains(a)&&a.matches('input,select'))return;el.innerHTML=h}
-$('#tabs').innerHTML=TABS.map(([k,n,ic])=>`<button type="button" data-go="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${n}</button>`).join('');
+$('#tabs').innerHTML=TABS.map(([k,n,ic])=>`<button type="button" data-go="${k}" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></button>`).join('');
 function go(v){if(!['home','bills','report','wait','goals','settings','paydays'].includes(v))v='home';
  if(v==='report'&&view!=='report')poff=0;if(v==='paydays'&&view!=='paydays')year=new Date().getFullYear();
  view=v;render();try{scrollTo({top:0})}catch(e){}
@@ -380,7 +396,7 @@ function renderHero(c){
  </div>`);
 }
 function txRow(x){const k=catOf(x.cat),inc=x.type==='inc';
- return `<button class="tx" type="button" data-edit="${esc(x.id)}"><span class="dot" style="background:${esc(k.color)}"></span>
+ return `<button class="tx" type="button" data-edit="${esc(x.id)}"><span class="emo">${emo(x.cat)}</span>
  <span class="t"><span>${esc(k.name)}</span>${x.note?`<small>${esc(x.note)}</small>`:''}</span>
  <span class="amt ${inc?'inc':''}">${inc?'+':''}${fmt(x.amount)}</span></button>`}
 function dayLabel(d){const t=today(),y=new Date();y.setDate(y.getDate()-1);
@@ -393,23 +409,23 @@ function renderHome(c){
   <div class="row"><input id="salamt" class="grow" type="number" inputmode="decimal" min="0" step="any" placeholder="مبلغ الراتب" aria-label="مبلغ الراتب"><button class="pri">حفظ</button></div></form>`);
  const inc=c.income||0,tot=Math.max(inc,c.billT+c.spent,1);
  const parts=[['الالتزامات',c.billT,'var(--brown)'],['صرفت',c.spent,'var(--ink)'],[c.left<0?'تجاوزت':'الباقي',Math.abs(c.left),c.left<0?'var(--mag)':'var(--save)']];
- $('#flowcard').innerHTML=`<div class="row sp"><h3>راتبك هذا الشهر</h3><b>${fmt(inc)}</b></div>
+ $('#flowcard').innerHTML=`<div class="row sp"><h3>💰 راتبك هذا الشهر</h3><span class="row" style="gap:4px"><b>${fmt(inc)}</b><button type="button" class="ghost ib" id="esal" aria-label="غيّر الراتب" title="غيّر الراتب">${ic('pencil')}</button></span></div>
   <div class="flow">${parts.slice(0,2).concat(c.left>0?[parts[2]]:[]).map(([n,v,col])=>`<i style="width:${v/tot*100}%;background:${col}"></i>`).join('')}</div>
   <div class="legend">${c.extra?`<div><span class="dot" style="background:var(--brown);opacity:.5"></span><span>منها دخل إضافي</span><b>${fmt(c.extra)}</b></div>`:''}
   ${parts.map(([n,v,col])=>`<div><span class="dot" style="background:${col}"></span><span>${n}</span><b>${fmt(v)}</b></div>`).join('')}</div>
-  ${bills().length?'':`<button type="button" data-go="bills">أضف التزاماتك الشهرية</button>`}
-  <button type="button" class="ghost" data-addinc="i-bonus">+ دخل إضافي (مكافأة أو غيره)</button>`;
+  ${bills().length?'':`<button type="button" data-go="bills">+ 🧾 التزاماتك الشهرية</button>`}
+  <button type="button" class="ghost" data-addinc="i-bonus">+ 🎉 دخل إضافي</button>`;
  $('#recent').innerHTML=listHTML(c.exp.sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)).slice(0,5),'ما سجّلت مصاريف للحين. اضغط «سجّل مصروف».');
 }
 function renderBills(c){
  const t=c.billT;$('#billtotal').innerHTML=fmt(t);
  $('#billpct').innerHTML=c.income?`<span class="num">${Math.round(t/c.income*100)}%</span>`:'<span class="muted">سجّل راتبك</span>';
- setHTML($('#billlist'),bills().length?bills().map(b=>`<div class="bill">
+ setHTML($('#billlist'),bills().length?bills().map(b=>`<div class="bill"><span class="emo">${billEmo(b.name)}</span>
   <input data-bname="${esc(b.id)}" value="${esc(b.name)}" aria-label="اسم الالتزام">
   <input class="amtf" data-bamt="${esc(b.id)}" type="number" inputmode="decimal" min="0" step="any" value="${+b.amount||''}" aria-label="مبلغ ${esc(b.name)}">
-  <button type="button" class="ghost" data-bdel="${esc(b.id)}" aria-label="حذف ${esc(b.name)}">حذف</button></div>`).join(''):'<p class="empty">ما أضفت التزامات. ابدأ بالكهرباء والاتصالات وأي قسط عليك.</p>');
+  <button type="button" class="ghost ib" data-bdel="${esc(b.id)}" aria-label="حذف ${esc(b.name)}">${ic('trash')}</button></div>`).join(''):'<p class="empty">ما أضفت التزامات. ابدأ بالكهرباء والاتصالات وأي قسط عليك.</p>');
  const have=new Set(bills().map(b=>b.name));
- $('#billsugg').innerHTML=BILL_SUGG.filter(n=>!have.has(n)).map(n=>`<button type="button" data-sugg="${esc(n)}">+ ${esc(n)}</button>`).join('');
+ $('#billsugg').innerHTML=BILL_SUGG.filter(n=>!have.has(n)).map(n=>`<button type="button" data-sugg="${esc(n)}">${billEmo(n)} ${esc(n)}</button>`).join('');
 }
 function renderReport(){
  const c=calc(poff),p=c.p;
@@ -482,7 +498,7 @@ function renderWait(){
   const hh=Math.floor(rem/36e5),mm=Math.floor(rem%36e5/6e4);
   return `<div style="border-bottom:1px solid var(--line);padding:10px 0;display:grid;gap:8px"><div class="row sp"><div style="display:grid"><span>${esc(w.name)}</span>
   <span class="timer">${ready?'خلصت المهلة، قرّر الآن':`باقي <span class="num">${hh}</span> ساعة و<span class="num">${mm}</span> دقيقة`}</span></div><b>${fmt(w.price)}</b></div>
-  <div class="row">${ready?`<button type="button" class="pri" data-wbuy="${esc(w.id)}">اشتريته</button>`:''}<button type="button" data-wskip="${esc(w.id)}">ما أحتاجه</button></div></div>`}).join(''):'<p class="empty">القائمة فاضية. المرة الجاية اللي تحس فيها برغبة تشتري، حطها هنا بدل ما تدفع.</p>';
+  <div class="row">${ready?`<button type="button" class="pri" data-wbuy="${esc(w.id)}" aria-label="اشتريته" style="display:flex;gap:6px;align-items:center">${ic('check')}🛒</button>`:''}<button type="button" data-wskip="${esc(w.id)}" aria-label="ما أحتاجه" style="display:flex;gap:6px;align-items:center">${ic('x')}ما أحتاجه</button></div></div>`}).join(''):'<p class="empty">القائمة فاضية. المرة الجاية اللي تحس فيها برغبة تشتري، حطها هنا بدل ما تدفع.</p>';
  const sk=S.wish.filter(w=>w.status==='skip'),bo=S.wish.filter(w=>w.status==='buy');
  $('#wishstat').innerHTML=`<h3>وفّرت بالتريّث</h3><p class="big" style="font-size:40px"><span class="num">${nf(sk.reduce((a,w)=>a+(+w.price||0),0))}</span> <span style="font-size:.45em">${esc(cur())}</span></p>
   <p class="muted">تركت <span class="num">${sk.length}</span> غرض واشتريت <span class="num">${bo.length}</span> بعد التفكير.</p>
@@ -490,10 +506,10 @@ function renderWait(){
 }
 function renderGoals(){
  setHTML($('#goallist'),S.goal.length?S.goal.map(g=>{const p=g.target?Math.min(100,g.saved/g.target*100):0;
-  return `<div class="card"><div class="row sp"><h3>${esc(g.name)}</h3><button class="ghost" type="button" data-gdel="${esc(g.id)}">حذف</button></div>
+  return `<div class="card"><div class="row sp"><h3>${esc(g.name)}</h3><button class="ghost ib" type="button" data-gdel="${esc(g.id)}" aria-label="حذف ${esc(g.name)}">${ic('trash')}</button></div>
   <p><b style="font-size:28px">${fmt(g.saved)}</b> <span class="muted">من ${fmt(g.target)}</span></p>
   <div class="bar"><i style="width:${p}%;background:var(--save)"></i></div><p class="muted"><span class="num">${Math.round(p)}%</span>${g.saved<g.target?` · باقي ${fmt(g.target-g.saved)}`:' · وصلت للهدف'}</p>
-  <form class="bill" data-gadd="${esc(g.id)}"><input type="number" inputmode="decimal" step="any" placeholder="مبلغ تضيفه (بالسالب للسحب)" aria-label="مبلغ للهدف ${esc(g.name)}"><button class="pri">أضف</button></form></div>`}).join(''):'<div class="card"><p class="empty">ابدأ بهدف «صندوق طوارئ» يساوي راتب شهر على الأقل.</p></div>');
+  <form class="bill" data-gadd="${esc(g.id)}"><input type="number" inputmode="decimal" step="any" placeholder="+ أو −" aria-label="مبلغ للهدف ${esc(g.name)}"><button class="pri ib" aria-label="أضف">${ic('plus')}</button></form></div>`}).join(''):'<div class="card"><p class="empty">ابدأ بهدف «صندوق طوارئ» يساوي راتب شهر على الأقل.</p></div>');
 }
 setInterval(()=>{if(view==='wait'&&S.settings)renderWait()},30000);
 
@@ -501,11 +517,11 @@ setInterval(()=>{if(view==='wait'&&S.settings)renderWait()},30000);
 let edit=null,ftype='exp',fcat=null,buyWish=null;
 const listFor=()=>ftype==='inc'?INC_CHIPS:cats();
 function chips(){const l=listFor().slice();if(fcat&&!l.some(k=>k.id===fcat)){const k=catOf(fcat);l.push({...k,id:fcat})}
- $('#catchips').innerHTML=l.map(k=>`<button type="button" data-cat="${esc(k.id)}" class="${k.id===fcat?'on':''}"><span class="dot" style="background:${esc(k.color)}"></span>${esc(k.name)}</button>`).join('')}
+ $('#catchips').innerHTML=l.map(k=>`<button type="button" data-cat="${esc(k.id)}" class="${k.id===fcat?'on':''}"><span class="emo">${emo(k.id)}</span>${esc(k.name)}</button>`).join('')}
 function setType(t){ftype=t;document.querySelectorAll('#typeseg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  if(!listFor().some(k=>k.id===fcat)&&!(edit&&edit.cat===fcat&&edit.type===t))fcat=listFor()[0]?.id;chips();warn()}
 function openSheet(x,incCat){
- edit=x||null;if(!x||x.id)buyWish=null;$('#sheettitle').textContent=x?'تعديل':incCat?'دخل جديد':'مصروف جديد';
+ edit=x||null;if(!x||x.id)buyWish=null;$('#sheettitle').textContent=x?(x.cat==='i-sal'?'💰 تعديل الراتب':'تعديل'):incCat==='i-sal'?'💰 راتب هذا الشهر':incCat?'دخل جديد':'مصروف جديد';
  $('#f-amt').value=x?x.amount:'';$('#f-note').value=x?.note||'';$('#f-date').value=x?.date||today();
  fcat=x?(x.cat||(x.type==='inc'?'i-other':cats()[0]?.id)):incCat||cats()[0]?.id;$('#deltx').hidden=!x;setType(x?.type||(incCat?'inc':'exp'));
  try{$('#sheet').showModal()}catch(e){$('#sheet').setAttribute('open','')}
@@ -546,6 +562,7 @@ document.addEventListener('click',e=>{
   case 'gear':go(view==='settings'||view==='paydays'?'home':'settings');return;
   case 'fab':openSheet();return;
   case 'pushon':enablePush();return;
+  case 'esal':{const l=calc().inP.filter(x=>x.cat==='i-sal').sort((a,b)=>(b.ts||0)-(a.ts||0));l.length?openSheet(l[0]):openSheet(null,'i-sal');return}
   case 'pushtest':api('/test',{id:pushId()}).then(()=>toast('أرسلنا إشعار تجربة'),()=>toast('ما وصل، جرّب تفعّل الإشعارات من جديد'));return;
   case 'towait':{const a=+$('#f-amt').value,w={id:uid(),name:$('#f-note').value.trim()||catOf(fcat).name,price:a,added:Date.now(),status:'wait'};putK('wish',w);schedPush(w);closeSheet();go('wait');toast('انضاف لقائمة التريّث');return}
   case 'close':closeSheet();return;
