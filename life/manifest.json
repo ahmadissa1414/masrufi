@@ -1,0 +1,17 @@
+{
+ "name": "لو كنت مكانك – Life Simulator",
+ "short_name": "لو كنت مكانك",
+ "description": "لعبة محاكاة حياة عربية: ابدأ من الصفر وكل قرار يكتب مستقبلك",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#fdf1df",
+ "theme_color": "#d4522a",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+ ]
+}

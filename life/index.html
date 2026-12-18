@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لو كنت مكانك – Life Simulator</title>
+<meta name="claude:search" content="لعبة محاكاة حياة عربية: تختار شخصية وتبدأ من الصفر، وتعيش سنة بسنة وتتخذ قرارات في الدراسة والعمل والزواج والمال والمشاريع والسفر، وكل قرار يفتح أحداثاً جديدة. فيها متجر جواهر لفتح شخصيات وسيناريوهات ومراحل إضافية. تشبه ألعاب محاكاة الحياة النصية.">
+<meta name="theme-color" content="#d4522a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="لو كنت مكانك">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fdf1df,#1d130d);--ink:light-dark(#2b1a10,#fbeedc);--card:light-dark(#fffaf2,#2b1d14);
+--terra:light-dark(#d4522a,#a8401d);--teal:light-dark(#17766e,#3fb3a7);--sun:#ffc23d;
+--soft:light-dark(#2b1a10b3,#fbeedcb3);--line:light-dark(#2b1a1021,#fbeedc21);--track:light-dark(#2b1a1014,#fbeedc17);
+--hp:#e4572e;--joy:#f2a900;--iq:#2f7fd0;--lk:#cf4a8a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Baloo Bhaijaan 2",Tajawal,system-ui,sans-serif;margin:0;line-height:1.1}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+button,input{font:inherit;color:inherit}
+button{min-height:46px;border:0;border-radius:14px;padding:8px 16px;cursor:pointer;background:var(--track);font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button.go{background:var(--terra);color:#fff}
+button.tl{background:var(--teal);color:#fff}
+button.sun{background:var(--sun);color:#2b1a10}
+input{font-size:16px;min-height:48px;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);width:100%}
+.band{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:640px;margin-inline:auto}
+.screen{display:none}.screen.on{display:block}
+/* header field */
+.hd{background:var(--terra);color:#fff;padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:16px}
+.hd .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-weight:800;font-size:clamp(34px,8vw,48px);line-height:1.05}
+.tagline{opacity:.9;font-size:16px}
+.gem{display:inline-flex;align-items:center;gap:6px;background:#0000002e;color:#fff;border-radius:999px;padding:4px 12px 4px 10px;min-height:40px;font-weight:700}
+.gem svg{width:18px;height:18px}
+.scene{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 10px 30px #0000002a}
+/* home */
+.hero{display:grid;gap:14px;padding-block:14px 22px}
+h2.sec{font-size:24px;margin:22px 0 10px}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ch{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;text-align:start;display:grid;gap:6px;align-content:start;font-weight:400}
+.ch[aria-pressed=true]{border-color:var(--terra);box-shadow:0 0 0 3px color-mix(in srgb,var(--terra) 30%,transparent)}
+.ch svg{width:100%;height:auto;border-radius:12px}
+.ch b{font-size:18px;font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif}
+.ch small{color:var(--soft);font-size:13.5px;line-height:1.45}
+.lock{position:absolute;top:16px;inset-inline-start:16px;background:#2b1a10d9;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;display:flex;gap:4px;align-items:center}
+.lock svg{width:14px;height:14px}
+.scs{display:grid;gap:10px}
+.sc{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;text-align:start;display:flex;gap:12px;align-items:center;font-weight:400}
+.sc[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 28%,transparent)}
+.sc div{flex:1;display:grid}
+.sc b{font-size:17px}.sc small{color:var(--soft);font-size:14px}
+.pill{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--track);white-space:nowrap}
+.startbar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding-top:22px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px));display:grid;gap:10px;grid-template-columns:minmax(0,1fr) auto}
+.startbar button{min-height:54px;font-size:18px}
+/* game */
+.ghd .row{align-items:flex-start}
+.who h1{font-size:clamp(28px,7vw,40px)}
+.who p{opacity:.92}
+.money{font-size:22px;font-weight:700}
+.stage{display:grid;gap:12px;padding-block:14px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.st{display:grid;gap:3px;font-size:14.5px}
+.st div{display:flex;justify-content:space-between}
+.bar{height:10px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .4s}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.facts span{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.acts button{display:grid;justify-items:center;gap:2px;padding:10px 4px;background:var(--card);border:2px solid var(--line);font-size:14px;min-height:76px}
+.acts button svg{width:28px;height:28px;color:var(--terra)}
+.acts button:disabled svg{color:var(--soft)}
+.log{display:grid;gap:8px;padding-bottom:120px}
+.yr{background:var(--card);border-radius:16px;padding:10px 14px;border:1.5px solid var(--line)}
+.yr h3{font-size:17px;color:var(--terra);margin-bottom:2px}
+.yr ul{margin:0;padding-inline-start:18px}
+.yr li{margin:2px 0}
+.yr.now{border-color:var(--terra)}
+.bottom{position:fixed;inset-inline:0;bottom:0;z-index:5;background:var(--bg);border-top:1.5px solid var(--line);padding-top:10px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+.bottom .wrap{display:flex;gap:10px;align-items:center}
+.ap{display:flex;gap:5px;align-items:center;font-size:14px;color:var(--soft)}
+.ap i{width:14px;height:14px;border-radius:50%;background:var(--track);border:2px solid var(--sun)}
+.ap i.f{background:var(--sun)}
+#yearBtn{flex:1;min-height:56px;font-size:20px;font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif}
+#menuBtn{min-width:56px}
+/* sheet + modal */
+.sheet,.modal{position:fixed;inset:0;z-index:20;background:#1d130d99;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden],.modal[hidden]{display:none}
+.sh{background:var(--bg);width:100%;max-width:640px;max-height:86%;overflow:auto;border-radius:24px 24px 0 0;padding:16px max(16px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-bottom,0px))}
+.shh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;position:sticky;top:-16px;background:var(--bg);padding-block:6px}
+.shh h2{font-size:26px}
+.opt{display:flex;gap:10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.opt>div{flex:1;display:grid}
+.opt b{font-size:16.5px}.opt small{color:var(--soft);font-size:14px;line-height:1.45}
+.opt button{flex:none;padding-inline:14px}
+.box{background:var(--card);border-radius:16px;border:1.5px solid var(--line);padding:12px 14px;margin-bottom:10px;display:grid;gap:4px}
+.box .big{font-size:24px;font-weight:700}
+.sub{font-size:15px;color:var(--soft);margin:14px 0 8px;font-weight:700}
+.modal{align-items:center;padding:16px}
+.mc{background:var(--card);width:100%;max-width:520px;border-radius:24px;padding:20px;display:grid;gap:14px;box-shadow:0 20px 50px #0006;max-height:90%;overflow:auto}
+.mc .tag{color:var(--terra);font-weight:700;font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:20px}
+.mc .txt{font-size:18px;line-height:1.7}
+.mc .ch2{display:grid;gap:8px}
+.mc .ch2 button{text-align:start;background:var(--track);font-weight:500;font-size:16.5px;padding:12px 16px}
+.mc .ch2 button.go{background:var(--terra);color:#fff;text-align:center;font-weight:700}
+.toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom,0px));inset-inline:16px;z-index:30;margin-inline:auto;max-width:480px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;font-weight:500;box-shadow:0 8px 24px #0004;transition:opacity .3s}
+.toast[hidden]{display:none}
+.dead{padding-block:18px 40px;display:grid;gap:14px}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sum div{background:var(--card);border-radius:16px;padding:12px;border:1.5px solid var(--line)}
+.sum b{display:block;font-size:22px}
+.achs{display:flex;flex-wrap:wrap;gap:6px}
+.achs span{background:var(--sun);color:#2b1a10;border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<section id="home" class="screen">
+ <header class="hd band"><div class="wrap">
+  <div class="row"><div><div class="logo">لو كنت مكانك</div><p class="tagline">محاكي الحياة: ابدأ من الصفر، وكل قرار يكتب مستقبلك.</p></div>
+  <button class="gem" id="gemH" aria-label="المتجر"></button></div>
+ </div></header>
+ <main class="band"><div class="wrap">
+  <div class="hero"><div id="heroScene"></div><button class="tl" id="contBtn" hidden>كمّل حياتك الحالية</button></div>
+  <h2 class="sec">اختر شخصيتك</h2>
+  <div class="chars" id="chars"></div>
+  <h2 class="sec">اختر السيناريو</h2>
+  <div class="scs" id="scens"></div>
+  <h2 class="sec">الاسم</h2>
+  <input id="nameIn" maxlength="20" placeholder="اكتب اسم الشخصية" autocomplete="off">
+  <div class="startbar"><button class="go" id="startBtn">ابدأ الحياة</button><button id="storeBtn">المتجر</button></div>
+ </div></main>
+</section>
+
+<section id="game" class="screen">
+ <header class="hd ghd band"><div class="wrap"><div class="row">
+  <div class="who"><h1 id="gName"></h1><p id="gSub"></p></div>
+  <div style="display:grid;justify-items:end;gap:6px"><span class="money" id="gMoney"></span><button class="gem" id="gemG" aria-label="المتجر"></button></div>
+ </div></div></header>
+ <main class="band"><div class="wrap">
+  <div class="stage"><div id="gScene"></div><div class="stats" id="stats"></div><div class="facts" id="facts"></div><div class="acts" id="acts"></div></div>
+  <h2 class="sec">سجل الحياة</h2>
+  <div class="log" id="log"></div>
+ </div></main>
+ <div class="bottom band"><div class="wrap"><button id="menuBtn" aria-label="القائمة">القائمة</button><div class="ap" id="ap"></div><button class="go" id="yearBtn">سنة جديدة +1</button></div></div>
+</section>
+
+<section id="dead" class="screen">
+ <header class="hd band"><div class="wrap"><div class="logo" id="dTitle"></div><p class="tagline" id="dSub"></p></div></header>
+ <main class="band"><div class="wrap dead" id="dBody"></div></main>
+</section>
+
+<div class="sheet" id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="shh"><h2 id="shT"></h2><button id="shX">إغلاق</button></div><div id="shB"></div></div></div>
+<div class="modal" id="modal" hidden><div class="mc" role="dialog" aria-modal="true"><p class="tag" id="mTag"></p><p class="txt" id="mT"></p><div class="ch2" id="mC"></div></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+/* ============ أدوات ============ */
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const SAR=n=>`<span class="num">${fmt(n)}</span> ريال`;
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=p=>Math.random()<p;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,Math.round(v)));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='lawkunt.v1';
+let S, L;
+const g=(m,f)=>L&&L.g==='f'?f:m;
+
+/* ============ أيقونات ============ */
+const IC={
+ gem:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12l4 6-10 12L2 9z" opacity=".55"/><path d="M2 9h20L12 21z"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>',
+ study:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg>',
+ work:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>',
+ money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>',
+ biz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v7h14v-7M10 20v-4h4v4"/></svg>',
+ love:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg>',
+ travel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 15l-8-4V5a1.5 1.5 0 0 0-3 0v6l-8 4v2l8-2v4l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-4l8 2z"/></svg>',
+ life:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13" cy="4" r="2"/><path d="M9 21l3-6 3 2v4M7 12l3-4 4 1 3 3M12 15l-2-5"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>'
+};
+
+/* ============ المحتوى: شخصيات وسيناريوهات ومراحل ============ */
+const CHARS=[
+ {id:'salem',name:'سالم',g:'m',price:0,desc:'ولد من حارة شعبية، قلبه طيب وطموحه أكبر من الحارة.',st:{health:72,happy:66,smarts:55,looks:55},skin:'#c48a5c',color:'#d4522a'},
+ {id:'noura',name:'نورة',g:'f',price:0,desc:'بنت ذكية تحب الكتب، وتحلم تكون شيء كبير.',st:{health:66,happy:60,smarts:74,looks:58},skin:'#d9a57b',color:'#17766e',hij:'#2f5d8a'},
+ {id:'fahad',name:'فهد',g:'m',price:40,desc:'ابن تاجر معروف. العائلة تدعمه، والتوقعات عالية.',st:{health:68,happy:70,smarts:58,looks:66},skin:'#e0b48c',color:'#6b4bd1',perk:'rich'},
+ {id:'reem',name:'ريم',g:'f',price:40,desc:'موهوبة في الرسم والتصميم، تشوف الجمال في كل شيء.',st:{health:64,happy:72,smarts:60,looks:72},skin:'#c98f66',color:'#cf4a8a',hij:'#c1446f',perk:'art'},
+ {id:'khaled',name:'خالد',g:'m',price:50,desc:'رياضي من صغره. جسمه قوي وحلمه الملاعب.',st:{health:88,happy:66,smarts:48,looks:64},skin:'#a8714a',color:'#2f7fd0',perk:'sport'},
+ {id:'maha',name:'مها',g:'f',price:60,desc:'تكتب أكواد من عمر عشر سنين. عقلها مشروع شركة.',st:{health:60,happy:58,smarts:80,looks:56},skin:'#e3b893',color:'#3b3f46',hij:'#3d8b5a',perk:'code'}
+];
+const SCEN=[
+ {id:'normal',name:'البداية العادية',price:0,desc:'تولد في عائلة متوسطة وتعيش حياتك من أول يوم.'},
+ {id:'zero',name:'من الصفر تماماً',price:50,desc:'بدون سند ولا مال. كل ريال تتعب عليه، والجواهر مضاعفة.'},
+ {id:'expat',name:'المغترب',price:60,desc:'تبدأ بعمر 18 في بلد جديد، معك مبلغ صغير وحلم كبير.'},
+ {id:'heir',name:'الوريث',price:70,desc:'عمرك 25 وورثت مشروع العائلة المتعثر. تنقذه أو تبيعه؟'}
+];
+const STAGES=[
+ {id:'fame',name:'طريق الشهرة',price:60,desc:'افتح قناتك وصِر مؤثراً: متابعين، إعلانات، وترندات.'},
+ {id:'global',name:'التوسع العالمي',price:80,desc:'مشروعك يتجاوز الحدود: فروع في مدن العالم حتى المستوى 8.'},
+ {id:'legacy',name:'الإرث',price:100,desc:'لما تنتهي حياتك، كمّل بأحد عيالك ومعه نص ثروتك.'}
+];
+const MAJ=[
+ {id:'med',t:'الطب',min:92,yrs:6},{id:'eng',t:'الهندسة',min:85,yrs:5},{id:'cs',t:'علوم الحاسب',min:80,yrs:4},
+ {id:'law',t:'القانون',min:75,yrs:4},{id:'biz',t:'إدارة الأعمال',min:70,yrs:4},{id:'edu',t:'التربية',min:60,yrs:4},{id:'arts',t:'الآداب واللغات',min:50,yrs:4}
+];
+const EDU=['بدون شهادة','ثانوية','دبلوم','بكالوريوس','ماجستير'];
+const JOBS=[
+ {id:'cashier',t:'كاشير',tf:'كاشيرة',sal:30000,edu:0,min:16},
+ {id:'delivery',t:'مندوب توصيل',tf:'مندوبة توصيل',sal:42000,edu:0},
+ {id:'guard',t:'حارس أمن',tf:'موظفة أمن',sal:48000,edu:1},
+ {id:'sales',t:'موظف مبيعات',tf:'موظفة مبيعات',sal:60000,edu:1},
+ {id:'tech',t:'فني صيانة',tf:'فنية مختبر',sal:70000,edu:2},
+ {id:'designer',t:'مصمم جرافيك',tf:'مصممة جرافيك',sal:90000,edu:1,flag:'artist'},
+ {id:'teacher',t:'معلم',tf:'معلمة',sal:96000,edu:3,major:['edu','arts']},
+ {id:'accountant',t:'محاسب',tf:'محاسبة',sal:110000,edu:3,major:['biz']},
+ {id:'dev',t:'مطوّر برمجيات',tf:'مطوّرة برمجيات',sal:144000,edu:1,flag:'coder',major:['cs']},
+ {id:'lawyer',t:'محامٍ',tf:'محامية',sal:150000,edu:3,major:['law']},
+ {id:'engineer',t:'مهندس',tf:'مهندسة',sal:160000,edu:3,major:['eng']},
+ {id:'athlete',t:'لاعب محترف',tf:'لاعبة محترفة',sal:300000,edu:0,flag:'athlete',max:34},
+ {id:'doctor',t:'طبيب',tf:'طبيبة',sal:250000,edu:3,major:['med']},
+ {id:'manager',t:'مدير تنفيذي',tf:'مديرة تنفيذية',sal:230000,edu:4}
+];
+const BIZ={
+ store:{t:'متجر إلكتروني',cost:30000,base:16000,risk:.3},
+ truck:{t:'عربة أكل',cost:45000,base:22000,risk:.28},
+ imp:{t:'متجر استيراد',cost:40000,base:26000,risk:.25,need:'import_idea'},
+ agency:{t:'وكالة تسويق',cost:60000,base:30000,risk:.28},
+ cafe:{t:'كوفي شوب',cost:80000,base:32000,risk:.25},
+ tech:{t:'شركة تقنية ناشئة',cost:100000,base:30000,risk:.45,need:'coder'},
+ realty:{t:'مكتب عقار',cost:120000,base:45000,risk:.2},
+ food:{t:'مطعم',cost:150000,base:58000,risk:.3},
+ family:{t:'مصنع العائلة',cost:300000,base:70000,risk:.3,hidden:true}
+};
+const BRANCH=['','الفرع الأول','فرع ثاني في مدينتك','ثلاث فروع','سلسلة محلية','علامة معروفة','فرع في دبي','فرع في القاهرة','فرع في لندن'];
+const TRIPS=[
+ {id:'eg',t:'مصر',cost:6000,ad:'ركبت جمل جنب الأهرامات'},
+ {id:'ma',t:'المغرب',cost:8000,ad:'نمت ليلة في خيمة وسط الصحراء'},
+ {id:'tr',t:'تركيا',cost:9000,ad:'طرت بالمنطاد مع شروق الشمس'},
+ {id:'my',t:'ماليزيا',cost:10000,ad:'غصت بين الشعاب المرجانية'},
+ {id:'ke',t:'كينيا',cost:15000,ad:'شفت الأسود في رحلة سفاري'},
+ {id:'fr',t:'فرنسا',cost:18000,ad:'تمشيت على ضفاف السين'},
+ {id:'jp',t:'اليابان',cost:22000,ad:'صعدت جبل فوجي'},
+ {id:'br',t:'البرازيل',cost:24000,ad:'دخلت غابات الأمازون'},
+ {id:'mv',t:'المالديف',cost:25000,ad:'سكنت فيلا فوق الماء'},
+ {id:'is',t:'آيسلندا',cost:28000,ad:'طاردت الشفق القطبي'}
+];
+const MN=['محمد','عبدالله','فيصل','تركي','سعود','ناصر','يوسف','عمر','بدر','سلطان','ماجد','راشد','حمد','زياد','مشعل','نواف'];
+const FN=['سارة','لمى','هيا','جود','الجوهرة','شهد','رغد','دانة','العنود','لطيفة','ريما','غادة','منيرة','أروى','لين','شوق'];
+const TRAITS=['طموح','حنون','مرح','مثقف','هادي','اجتماعي'];
+const KIDMEM=['نطقت أول كلمة، والكل اختلف: قالت «ماما» ولا «بابا»؟','مشيت أول خطوة وطحت على المخدة.','كسرت كوب جدتك، وسامحتك بحضنة.','خفت من صوت الرعد ونمت جنب أمك.','حبيت لعبة سيارة حمرا ما تفارقك.','ركضت ورا الحمام في الحديقة.','أكلت أول حبة تمر وطلبت ثانية.','رسمت على جدار الصالة بالأقلام.'];
+const ACH={hs:['تخرج من الثانوية',2],grad:['شهادة جامعية',5],master:['ماجستير',5],job:['أول وظيفة',3],promo:['ترقية',3],wed:['زواج',5],kid:['أول طفل',5],biz:['أول مشروع',5],biz5:['مشروع كبير',10],home:['بيت العمر',5],mill:['مليونير',15],trav5:['رحّالة',8],trav10:['جواز مليان',12],old:['عمر مديد',10],fame:['مشهور',10],global:['علامة عالمية',15]};
+
+/* ============ الحالة ============ */
+function fresh(){return{gems:30,own:{c:[],s:[],t:[]},life:null,sel:{c:'salem',s:'normal'},best:[]}}
+function load(d){S=d&&d.own?d:fresh();L=S.life}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const owns=(k,id,price)=>!price||S.own[k].includes(id);
+
+function newLife(ch,sc,name){
+ const st={...ch.st};
+ const l={ch:ch.id,sc:sc.id,name,g:ch.g,skin:ch.skin,color:ch.color,hij:ch.hij||'#7a4a8a',perk:ch.perk||null,age:0,st,money:0,
+  edu:{level:0,nisba:0,major:null,uni:null},job:null,biz:null,partner:null,kids:[],par:{alive:true,love:80,age:R(25,34)},friends:[],
+  inv:{stocks:0,gold:0,fund:0},home:null,car:null,loan:0,pension:0,fame:null,flags:{},trips:[],log:[],queue:[],ach:[],earned:0,ap:0,alive:true,born:Date.now()};
+ if(ch.perk==='art')l.flags.artist=1;
+ if(ch.perk==='sport')l.flags.sporty=1;
+ if(ch.perk==='code')l.flags.codeXp=1;
+ L=l;
+ entry().lines.push(sc.id==='zero'?'تولد بلا عائلة، وتكبر في دار رعاية. لكن قلبك فيه شيء يقول: بتوصل.':`تولد في ${ch.perk==='rich'?'بيت تاجر معروف':'بيت بسيط مليان دفا'}. أهلك سموك «${esc(name)}».`);
+ if(sc.id==='zero'){l.par.alive=false;st.happy-=10}
+ if(sc.id==='expat'){setAge(18);l.edu.level=1;l.edu.nisba=R(70,92);l.money=15000;l.flags.expat=1;l.par.love=65;
+  entry().lines.push(`وصلت لمدينة جديدة بعمر 18، معك ${SAR(15000)} وشنطة واحدة. لا أحد يعرفك هنا.`)}
+ if(sc.id==='heir'){setAge(25);l.edu={level:3,nisba:85,major:'biz',uni:null};l.loan=120000;l.money=20000;
+  l.biz={id:'family',name:'مصنع العائلة',lvl:2,rep:28,value:300000,last:0,years:0,share:1};
+  entry().lines.push('توفى عمك وترك لك مصنع العائلة… ومعه دين 120,000 ريال وسمعة ضعيفة. القرار لك.')}
+ l.ap=apFor(l.age);
+ return l;
+}
+function setAge(a){L.age=a;L.par.age+=a;L.log=[];L.st.happy=clamp(L.st.happy)}
+const apFor=a=>a<6?0:a<18?2:3;
+function entry(){let e=L.log[0];if(!e||e.age!==L.age){e={age:L.age,lines:[]};L.log.unshift(e)}return e}
+const note=s=>entry().lines.push(s);
+function ach(id){if(L.ach.includes(id))return;L.ach.push(id);const[t,n]=ACH[id];S.gems+=n;L.earned+=n;note(`إنجاز: ${t} (+${n} جوهرة)`);toast(`إنجاز جديد: ${t} +${n} جوهرة`)}
+function stat(k,d){L.st[k]=clamp(L.st[k]+d)}
+const fx=o=>{for(const k in o)stat(k,o[k])};
+const married=()=>L.partner&&L.partner.status==='married';
+const jobDef=id=>JOBS.find(j=>j.id===id);
+const jt=j=>L.g==='f'?j.tf:j.t;
+const sal=()=>{const j=L.job,d=jobDef(j.id);return Math.round(d.sal*(1+.22*(j.lvl-1))*(j.part?.5:1))};
+const worth=()=>L.money+L.inv.stocks+L.inv.gold+L.inv.fund+(L.home?L.home.value:0)+(L.car?L.car.value:0)+(L.biz?L.biz.value*(L.biz.share||1):0)-L.loan;
+const phase=a=>a<6?'الطفولة':a<18?'أيام المدرسة':a<25?'الشباب':a<45?'الكفاح والبناء':a<65?'النضج':'التقاعد';
+const partnerWord=()=>L.g==='m'?(married()?'زوجتك':'خطيبتك'):(married()?'زوجك':'خطيبك');
+const pay=n=>{L.money-=n};
+const canPay=n=>L.money>=n;
+
+/* ============ الأحداث ============ */
+// كل حدث: t نص، c خيارات {t, f -> نتيجة, if}
+const EV={
+ after_hs:{tag:'مفترق طرق',t:()=>`خلصت الثانوية بنسبة ${L.edu.nisba}%. الطريق قدامك مفتوح، وش ${g('بتختار','بتختارين')}؟`,c:()=>[
+  {t:'أدخل الجامعة',f:()=>{L.queue.unshift({id:'majors'});return 'قررت تكمل دراستك الجامعية.'}},
+  {t:'دبلوم مهني (سنتين)',f:()=>{L.edu.uni={major:'dip',left:2,dip:1};return 'سجّلت في دبلوم مهني. سنتين وتطلع بشهادة وحرفة.'}},
+  {t:'أتوظف على طول وأبني نفسي',f:()=>{fx({happy:3});L.flags.hustler=1;return 'قررت تدخل سوق العمل بدري. افتح «العمل» ودوّر وظيفة.'}},
+  {t:'سنة فراغ: أسافر وأكتشف نفسي',f:()=>{fx({happy:12,smarts:3});const t=pick(TRIPS);addTrip(t);L.flags.gap=1;return `قضيت السنة تتنقل، ووصلت ${t.t}. رجعت شخص ثاني.`}}]},
+ majors:{tag:'التخصص',t:()=>`نسبتك ${L.edu.nisba}%. أي تخصص ${g('تبي','تبين')}؟ الجامعة الحكومية مجانية إذا نسبتك تكفي، وإلا فالخاصة بـ 35,000 ريال بالسنة.`,c:()=>MAJ.map(m=>{const priv=L.edu.nisba<m.min;return{t:`${m.t} (${m.yrs} سنوات)${priv?' – خاصة':''}`,f:()=>{L.edu.uni={major:m.id,left:m.yrs,priv};return `بدأت دراسة ${m.t}${priv?' في جامعة خاصة':''}. الطريق طويل بس يستاهل.`}}})},
+ wedding:{if:()=>L.partner&&L.partner.status==='engaged',tag:'ليلة العمر',t:()=>`اقترب موعد زواجك من ${L.partner.name}. كيف ${g('تبي','تبين')} الحفل؟`,c:()=>[
+  {t:'حفل كبير في قاعة فخمة (90,000)',f:()=>{pay(90000);return wed(18,'حفل يتكلم عنه الكل. الديون؟ نفكر فيها بعدين.')}},
+  {t:'حفل متوسط مع الأهل والأصحاب (35,000)',f:()=>{pay(35000);return wed(12,'حفل جميل ودافي، والكل طلع مبسوط.')}},
+  {t:'زواج بسيط ونوفّر للبيت (8,000)',f:()=>{pay(8000);L.partner.love+=5;return wed(8,'زواج بسيط، والفلوس راحت لبداية بيتكم.')}}]},
+ honeymoon:{if:()=>married(),tag:'شهر العسل',t:()=>'وين تروحون شهر العسل؟',c:()=>[...TRIPS.filter(t=>t.cost<=26000).sort(()=>Math.random()-.5).slice(0,3).map(t=>({t:`${t.t} (${fmt(t.cost*2)})`,f:()=>{pay(t.cost*2);addTrip(t);L.partner.love+=10;fx({happy:10});return `قضيتوا أحلى أيام في ${t.t}.`}})),{t:'نأجله ونوفّر',f:()=>{L.partner.love-=3;return 'قررتوا تأجلونه. بعض الحماس راح، بس الحساب البنكي مرتاح.'}}]},
+ cand:{tag:'نصيب',t:d=>L.g==='m'?`أهلك رشحوا لك ${d.name}، عمرها ${d.age}، وشخصيتها ${d.trait}. تتقدم لخطبتها؟`:`تقدم لك ${d.name}، عمره ${d.age}، وشخصيته ${d.trait}. ${g('توافق','توافقين')}؟`,c:d=>[
+  {t:L.g==='m'?'أتقدم لها':'أوافق',f:()=>{if(P(L.g==='m'?.35+L.st.looks/250+L.st.smarts/400:.95)){L.partner={name:d.name,age:d.age,trait:d.trait,status:'engaged',love:70};L.queue.push({id:'wedding'});return `تمت الخطوبة على ${d.name}! الزواج السنة الجاية.`}fx({happy:-6});return 'اعتذروا بلطف. النصيب ما كتب.'}},
+  {t:'أبي أتعرف أكثر قبل القرار',f:()=>{if(P(.5)){L.queue.push({id:'cand',d});return 'طلبت وقت. يمكن ترجع الفرصة.'}return 'طال الوقت وراح النصيب لغيرك.'}},
+  {t:'أعتذر، مو الحين',f:()=>'اعتذرت. لكل شيء وقته.'}]},
+ par_die:{tag:'فراق',t:()=>`توفى ${pick(['أبوك','والدك'])} الله يرحمه. البيت صار أهدى من قبل.`,c:()=>[{t:'الله يرحمه',f:()=>{fx({happy:-20});let inh=L.perk==='rich'?400000:L.flags.dutiful?60000:R(0,20000);if(inh){L.money+=inh;return `حزنت كثير. وترك لك ورث ${fmt(inh)} ريال.`}return 'حزنت كثير، وبقت ذكراه في كل زاوية.'}}]},
+ kid18:{tag:'العيال كبروا',t:d=>`${d.name} ${d.g==='f'?'تخرجت':'تخرج'} من الثانوية ${d.g==='f'?'وتبي تدرس':'ويبي يدرس'} برا. التكلفة 150,000 ريال.`,c:d=>[
+  {t:'أدفع، مستقبلهم أهم',f:()=>{pay(150000);fx({happy:8});return `${d.name} سافر للدراسة، وكلك فخر.`}},
+  {t:'يدرسون هنا أحسن',f:()=>{fx({happy:-2});return 'قررتوا الدراسة هنا. أوفر، والعائلة قريبة.'}}]},
+ bankrupt:{tag:'أزمة مالية',t:()=>`الديون وصلت ${fmt(L.loan)} ريال والبنك يطالب. وش ${g('بتسوي','بتسوين')}؟`,c:()=>[
+  {t:'أبيع كل استثماراتي وممتلكاتي',f:()=>{const v=L.inv.stocks+L.inv.gold+L.inv.fund+(L.home?L.home.value:0)+(L.car?L.car.value:0)+(L.biz?L.biz.value*.7:0);L.inv={stocks:0,gold:0,fund:0};L.home=null;L.car=null;L.biz=null;L.loan=Math.max(0,L.loan-v);fx({happy:-15});return `بعت كل شيء بـ ${fmt(v)} ريال. ${L.loan?'وباقي عليك '+fmt(L.loan):'وسددت كل ديونك'}.`}},
+  {t:'أعلن الإفلاس وأبدأ من جديد',f:()=>{L.loan=0;L.money=0;L.inv={stocks:0,gold:0,fund:0};L.home=null;L.car=null;L.biz=null;fx({happy:-25});L.flags.bankrupt=1;return 'أعلنت إفلاسك. خسرت كل شيء… إلا التجربة.'}}]},
+
+ /* ---- عشوائية: الطفولة والمدرسة ---- */
+ cat:{a:[3,9],w:2,once:1,tag:'موقف',t:()=>'لقيت قطوة صغيرة ترتجف عند باب البيت.',c:()=>[
+  {t:'أدخلها البيت وأهتم فيها',f:()=>{L.flags.cat=1;fx({happy:8});return 'سميتها «لولو» وصارت أقرب صديقة لك.'}},
+  {t:'أعطيها أكل وأتركها',f:()=>{fx({happy:2});return 'أكلت وراحت. بس كل يوم ترجع عند الباب.'}}]},
+ bully:{a:[7,15],w:3,once:1,tag:'في المدرسة',t:()=>`واحد في الفصل صار يتنمر عليك كل يوم. وش ${g('بتسوي','بتسوين')}؟`,c:()=>[
+  {t:'أوقف بوجهه',f:()=>{if(P(.55)){fx({happy:8});L.flags.brave=1;return 'وقفت بوجهه قدام الكل، وما عاد قرب منك.'}fx({health:-8,happy:-4});return 'صار بينكم عراك وطلعت منه بكدمة… بس صرت أقوى.'}},
+  {t:'أبلّغ المعلم',f:()=>{fx({happy:4});return 'المعلم تصرف، والمتنمر انعاقب.'}},
+  {t:'أتجاهله',f:()=>{fx({happy:-8});return 'التجاهل ما نفع، وصرت تكره الطلعة للمدرسة.'}}]},
+ cheat:{a:[11,17],w:3,once:1,tag:'الاختبار',t:()=>'زميلك عنده أسئلة الاختبار ويعرضها عليك.',c:()=>[
+  {t:'أرفض وأذاكر',f:()=>{fx({smarts:5});L.flags.honest=1;return 'ذاكرت وجبت درجة تستاهلها.'}},
+  {t:'آخذها',f:()=>{if(P(.35)){fx({happy:-15});L.flags.caught=1;return 'انكشفت الأسئلة وانفصلت أسبوع. أهلك زعلوا كثير.'}L.flags.shortcut=1;fx({happy:3});return 'جبت الدرجة الكاملة… بس طعمها غريب.'}}]},
+ talent:{a:[8,16],w:2,once:1,tag:'مسابقة',t:()=>'المدرسة تعلن مسابقة مواهب.',c:()=>[
+  {t:'أشارك بلوحة رسم',f:()=>{if(L.flags.artist||P(.3)){L.flags.artist=1;fx({happy:10});return 'لوحتك فازت بالمركز الأول! المعلمة قالت عندك موهبة حقيقية.'}fx({happy:2});return 'ما فزت، بس استمتعت.'}},
+  {t:'أشارك بإلقاء قصيدة',f:()=>{fx({happy:6,looks:2});L.flags.speaker=1;return 'الكل صفق لك. اكتشفت إنك ما تخاف من المسرح.'}},
+  {t:'ما أشارك',f:()=>'تفرجت من بعيد.'}]},
+ sport:{a:[9,16],w:3,once:1,tag:'الملعب',t:()=>'مدرب نادي الحي شافك تلعب وعرض عليك تنضم للفريق.',c:()=>[
+  {t:'أنضم للنادي',f:()=>{fx({health:10,happy:5,smarts:-2});if(L.st.health>75||L.flags.sporty){L.flags.athlete=1;return 'صرت من أبرز اللاعبين، والمدرب يقول: عندك مستقبل احترافي.'}return 'لعبت موسم كامل وقويت لياقتك.'}},
+  {t:'أركز على دراستي',f:()=>{fx({smarts:4});return 'فضّلت الكتب على الكورة.'}}]},
+ codeclub:{a:[10,17],w:3,once:1,tag:'نادي البرمجة',t:()=>'افتتح نادي برمجة في المدرسة.',c:()=>[
+  {t:'أنضم',f:()=>{L.flags.codeXp=(L.flags.codeXp||0)+1;fx({smarts:5});if(L.flags.codeXp>=2){L.flags.coder=1;return 'سويت أول لعبة بنفسك! صرت مبرمج حقيقي.'}return 'تعلمت أساسيات البرمجة. حسيت إنها لغة سحرية.'}},
+  {t:'مو حقي',f:()=>'ما حسيت إنها تناسبك.'}]},
+ friendHelp:{a:[10,18],w:2,once:1,tag:'صديق',t:()=>{L.flags.bff=L.flags.bff||pick(L.g==='m'?MN:FN);return `${L.flags.bff}، ${g('صديقك','صديقتك')} المقرب، أهله يمرون بضيقة وما عنده حتى مصروف المدرسة.`},c:()=>[
+  {t:'أعطيه نص مصروفي طول السنة',f:()=>{L.flags.helped=1;fx({happy:6});return `${L.flags.bff} ما نسى هالموقف أبد.`}},
+  {t:'أواسيه بالكلام',f:()=>{fx({happy:2});return 'وقفت جنبه بالكلام.'}},
+  {t:'أبتعد، مو مشكلتي',f:()=>{fx({happy:-4});L.flags.bff=null;return 'ابتعدت، وابتعد هو بعد.'}}]},
+ games:{a:[10,17],w:3,once:1,tag:'الشاشة',t:()=>'صرت تسهر كل ليلة على الألعاب لين الفجر.',c:()=>[
+  {t:'أقلل وأنظم وقتي',f:()=>{fx({smarts:4,health:3});return 'رجعت تنام بدري ودرجاتك تحسنت.'}},
+  {t:'أكمل، الحياة مرة',f:()=>{fx({happy:6,smarts:-5,health:-4});return 'وصلت لأعلى مستوى باللعبة… وأقل مستوى بالرياضيات.'}}]},
+ summer:{a:[14,17],w:3,once:1,tag:'الصيف',t:()=>'صاحب البقالة يعرض عليك شغل في الصيف.',c:()=>[
+  {t:'أقبل',f:()=>{L.money+=4000;L.flags.hustler=1;fx({happy:2});return `جمعت ${fmt(4000)} ريال، وتعلمت كيف تتعامل مع الزباين.`}},
+  {t:'الصيف للراحة',f:()=>{fx({happy:6});return 'قضيت صيف كله نوم وطلعات.'}}]},
+ olymp:{a:[13,17],w:3,once:1,if:()=>L.st.smarts>=68,tag:'الأولمبياد',t:()=>'ترشحت لأولمبياد العلوم على مستوى المنطقة.',c:()=>[
+  {t:'أشارك وأستعد بقوة',f:()=>{fx({smarts:6,happy:-2});if(P(L.st.smarts/130)){L.flags.olymp=1;L.edu.bonus=5;fx({happy:10});return 'فزت بميدالية! وجامعات بدت تسأل عنك.'}return 'ما فزت، بس تعلمت كثير.'}},
+  {t:'أعتذر',f:()=>'اعتذرت عن المشاركة.'}]},
+ wallet:{a:[12,70],w:2,once:1,tag:'أمانة',t:()=>'لقيت محفظة فيها 5,000 ريال وهوية صاحبها.',c:()=>[
+  {t:'أرجعها لصاحبها',f:()=>{L.flags.honest=1;fx({happy:6});if(P(.4)){L.money+=2000;return 'صاحبها أصر يكافئك بـ 2,000 ريال ودعالك.'}return 'رجعتها، وارتاح ضميرك.'}},
+  {t:'آخذ الفلوس',f:()=>{L.money+=5000;fx({happy:-5});return 'أخذت الفلوس… بس ما نمت زين ذيك الليلة.'}}]},
+
+ /* ---- الشباب والجامعة ---- */
+ startup:{a:[19,30],w:3,once:1,if:()=>L.flags.coder||L.edu.major==='cs'||(L.edu.uni&&L.edu.uni.major==='cs'),tag:'فكرة تطبيق',t:()=>`زميل عنده فكرة تطبيق توصيل ذكي، ويبيك ${g('شريك','شريكة')} تقني بنص الحصة.`,c:()=>[
+  {t:'أدخل معه شريك',f:()=>{L.flags.startup=L.age;fx({happy:4,health:-3});return 'سهرتوا ليالي تبنون النسخة الأولى. الحلم بدأ.'}},
+  {t:'أرفض، أبي استقرار',f:()=>'رفضت. يمكن بعدين تندم، ويمكن لا.'}]},
+ startupEnd:{a:[23,40],w:8,once:1,if:()=>L.flags.startup&&L.age-L.flags.startup>=3,tag:'التطبيق',t:()=>{L.flags.suOK=P(.45);return L.flags.suOK?'شركة كبيرة تبي تستحوذ على تطبيقكم! عرضوا عليكم 2 مليون ريال، نصيبك مليون.':'التطبيق ما لقى مستخدمين كفاية، والفلوس خلصت.'},c:()=>L.flags.suOK?[
+  {t:'أبيع وآخذ المليون',f:()=>{L.money+=1000000;fx({happy:20});return 'صرت مليونير بسبب قرار اتخذته وانت طالب!'}},
+  {t:'نرفض ونكبر أكثر',f:()=>{if(P(.5)){L.money+=3500000;fx({happy:25});return 'بعد سنتين بعتوا بسعر أعلى بكثير: نصيبك 3.5 مليون!'}L.money+=150000;fx({happy:-10});return 'السوق تغير والقيمة نزلت. طلعت بـ 150,000 بس.'}}]:[
+  {t:'نغلق ونتعلم',f:()=>{fx({happy:-8,smarts:5});L.flags.coder=1;return 'خسرت الحلم بس كسبت خبرة ما تنشرى.'}}]},
+ abroad:{a:[18,30],w:3,once:1,if:()=>L.st.smarts>=72&&L.edu.level>=1,tag:'ابتعاث',t:()=>'جاتك فرصة ابتعاث لجامعة عالمية في أمريكا.',c:()=>[
+  {t:'أقبل وأسافر',f:()=>{L.trips.includes('us')||L.trips.push('us');fx({smarts:8,happy:5});L.flags.abroad=1;if(L.edu.level===3&&!L.edu.uni){L.edu.uni={major:L.edu.major,left:2,master:1};return 'سافرت للماجستير. لغة جديدة وعالم جديد.'}return 'قضيت سنة تبادل علمي غيرت نظرتك للعالم.'}},
+  {t:'أفضّل أكون قريب من أهلي',f:()=>{L.par.love+=8;return 'بقيت جنب أهلك وفرحوا فيك.'}}]},
+ crypto:{a:[19,45],w:2,once:1,if:()=>L.money>=10000,tag:'عملة رقمية',t:()=>'الكل يتكلم عن عملة رقمية جديدة "تضاعف" فلوسك.',c:()=>[
+  {t:'أحط 30% من فلوسي',f:()=>{const x=Math.round(L.money*.3);pay(x);if(P(.3)){L.money+=x*5;fx({happy:12});return `ضربت! استثمارك صار ${fmt(x*5)} ريال.`}L.money+=Math.round(x*.15);fx({happy:-10});return 'العملة انهارت وخسرت معظم المبلغ.'}},
+  {t:'أتجاهلها',f:()=>'تجاهلتها وكملت حياتك.'}]},
+ car:{a:[18,35],w:3,once:1,if:()=>!L.car&&(L.job||L.money>50000),tag:'معرض السيارات',t:()=>'معرض سيارات يعرض عليك تقسيط مريح.',c:()=>[
+  {t:'سيارة فخمة (250,000 بالتقسيط)',f:()=>{L.car={t:'سيارة فخمة',value:250000};L.loan+=250000;fx({happy:10,looks:3});return 'طلعت بسيارة يلتفت لها الكل… والقسط يلتفت لراتبك.'}},
+  {t:'سيارة اقتصادية (70,000 بالتقسيط)',f:()=>{L.car={t:'سيارة اقتصادية',value:70000};L.loan+=70000;fx({happy:4});return 'سيارة عملية توصلك وتوفر عليك.'}},
+  {t:'ما أحتاج حالياً',f:()=>'كملت بدون سيارة.'}]},
+ helpedBack:{a:[25,45],w:6,once:1,if:()=>L.flags.helped,tag:'رد الجميل',t:()=>`${L.flags.bff}، ${g('صديقك','صديقتك')} اللي ساعدته وانتم صغار، صار مدير شركة كبيرة، ويتصل عليك.`,c:()=>[
+  {t:'أطلب وظيفة عنده',f:()=>{L.job={id:L.edu.level>=3?'manager':'sales',lvl:2,perf:65,years:0};ach('job');return `عيّنك ${jt(jobDef(L.job.id))} وقال: «ما نسيت وقفتك».`}},
+  {t:'أطلب يدعم مشروعي',f:()=>{L.money+=150000;L.flags.seed=1;return 'حوّل لك 150,000 ريال كاستثمار في أي مشروع تبدأه.'}},
+  {t:'أكتفي بالسلام والذكريات',f:()=>{fx({happy:10});return 'جلستوا تسولفون لين الفجر. الصداقة ما لها ثمن.'}}]},
+ shady:{a:[22,50],w:2,once:1,if:()=>L.flags.shortcut||L.money>30000,tag:'صفقة',t:()=>'شخص يعرض عليك صفقة "مضمونة" تضاعف فلوسك خلال شهر، بس لازم ما تسأل كثير.',c:()=>[
+  {t:'أدخل بـ 30,000',f:()=>{pay(30000);if(P(.3)){L.money+=70000;return 'ربحت… وانت مو متأكد كيف.'}fx({happy:-12});L.flags.scammed=1;return 'اختفى الشخص ومعه فلوسك. نصب واضح.'}},
+  {t:'أرفض',f:()=>{fx({smarts:2});return 'رفضت. اللي يجي بسرعة يروح بسرعة.'}}]},
+ offer:{a:[22,60],w:3,if:()=>L.job&&L.job.perf>55,tag:'عرض وظيفي',t:()=>'شركة منافسة تعرض عليك راتب أعلى بـ 30%.',c:()=>[
+  {t:'أنتقل لهم',f:()=>{L.job.lvl++;L.job.perf=50;fx({happy:4});return 'انتقلت، والبداية جديدة براتب أعلى.'}},
+  {t:'أفاوض مديري',f:()=>{if(P(.55)){L.job.lvl++;return 'مديرك ما يبي يخسرك، وأعطاك ترقية!'}L.job.perf-=10;return 'مديرك زعل من التهديد. الجو صار ثقيل.'}},
+  {t:'أرفض، مرتاح هنا',f:()=>{L.job.perf+=5;return 'بقيت، ومديرك قدّر ولاءك.'}}]},
+ layoff:{a:[22,60],w:2,if:()=>L.job&&L.job.id!=='athlete',tag:'تقليص',t:()=>'الشركة تمر بأزمة وتبي تقلص الموظفين.',c:()=>[
+  {t:'أستقيل مقابل تعويض',f:()=>{const c=Math.round(sal()*.6);L.money+=c;L.job=null;return `أخذت تعويض ${fmt(c)} ريال وطلعت تدور فرصة جديدة.`}},
+  {t:'أتمسك بمكاني',f:()=>{if(P(L.job.perf/100)){return 'نجيت من التقليص لأن أداءك ممتاز.'}L.job=null;fx({happy:-12});return 'انفصلت من الشغل. ضربة قوية.'}}]},
+ boss:{a:[22,55],w:3,once:1,if:()=>L.job,tag:'في الدوام',t:()=>'مديرك قدم مشروعك للإدارة العليا باسمه هو.',c:()=>[
+  {t:'أواجهه قدام الكل',f:()=>{if(P(.4)){L.job.lvl++;ach('promo');return 'الإدارة عرفت الحقيقة وترقيت بدل مديرك!'}L.job.perf-=20;return 'المواجهة قلبت عليك، وصرت "المشاغب".'}},
+  {t:'أرفع شكوى رسمية بالأدلة',f:()=>{if(P(.6)){L.job.perf+=15;return 'الأدلة حسمت الموضوع، وانحفظ حقك.'}return 'الشكوى ضاعت بين الأوراق.'}},
+  {t:'أسكت',f:()=>{fx({happy:-8});return 'سكت… بس صرت تحس بالظلم كل صباح.'}}]},
+ volunteerBack:{a:[20,60],w:5,once:1,if:()=>L.flags.volunteer>=2&&!L.job,tag:'معارف',t:()=>'شخص تعرفت عليه في التطوع يرشحك لوظيفة في منظمة كبيرة.',c:()=>[
+  {t:'أقبل',f:()=>{L.job={id:'sales',lvl:2,perf:60,years:0};ach('job');return 'بدأت شغل جديد بفضل قلبك الطيب.'}},
+  {t:'أشكره وأعتذر',f:()=>'شكرته واعتذرت.'}]},
+ network:{tag:'تعارف',t:()=>'تعرفت على شخص في مجلس، ويقول عنده فكرة مشروع تحتاج ممول.',c:()=>[
+  {t:'أدخل معه بـ 20,000',f:()=>{pay(20000);if(P(.45)){L.money+=60000;return 'المشروع نجح ورجع لك ثلاث أضعاف!'}return 'المشروع ما مشى، وخسرت المبلغ.'}},
+  {t:'أعطيه نصيحة بس',f:()=>{fx({smarts:2});return 'تناقشتوا ساعات، وطلعت بأفكار.'}}]},
+ house:{a:[25,55],w:3,once:1,if:()=>!L.home&&(L.job||L.biz),tag:'عقار',t:()=>'عرض شقة واسعة بسعر 450,000 ريال، أقل من السوق.',c:()=>[
+  {t:'أشتريها كاش',if:()=>canPay(450000),f:()=>{pay(450000);L.home={t:'شقة',value:450000};ach('home');return 'صار عندك بيت باسمك. ما فيه إيجار بعد اليوم!'}},
+  {t:'أشتريها بتمويل (دفعة 90,000)',if:()=>canPay(90000),f:()=>{pay(90000);L.loan+=360000;L.home={t:'شقة',value:450000};ach('home');return 'وقعت عقد التمويل. البيت بيتك والقسط معك سنين.'}},
+  {t:'أأجل',f:()=>'فضلت تنتظر.'}]},
+ crash:{a:[20,90],w:4,if:()=>L.inv.stocks>20000,tag:'الأسهم',t:()=>'السوق ينهار! المحافظ نازلة 30% في أسبوع.',c:()=>[
+  {t:'أبيع قبل يزيد النزول',f:()=>{const v=Math.round(L.inv.stocks*.7);L.money+=v;L.inv.stocks=0;return `بعت بخسارة، ورجع لك ${fmt(v)} ريال.`}},
+  {t:'أصبر',f:()=>{L.inv.stocks=Math.round(L.inv.stocks*(P(.6)?1.25:.6));return L.inv.stocks?'صبرت… والسوق كمل طريقه.':'صبرت.'}},
+  {t:'أشتري أكثر وهو رخيص',if:()=>canPay(20000),f:()=>{const x=Math.round(L.money*.3);pay(x);L.inv.stocks=Math.round((L.inv.stocks*.7+x)*(P(.65)?1.4:.8));return 'دخلت وقت الخوف. المحفظة الحين ' +fmt(L.inv.stocks)+' ريال.'}}]},
+ sick:{a:[28,90],w:2,if:()=>!L.flags.sick,tag:'صحتك',t:()=>'صرت تحس بتعب مستمر وصداع ما يروح.',c:()=>[
+  {t:'أراجع المستشفى',f:()=>{pay(4000);fx({health:6});return 'اكتشفوها بدري وتعالجت.'}},
+  {t:'أتجاهل، بيروح',f:()=>{L.flags.sick=1;fx({health:-10});return 'تجاهلت التعب… والتعب ما تجاهلك.'}}]},
+ midlife:{a:[40,52],w:3,once:1,tag:'منتصف العمر',t:()=>'صحيت يوم وحسيت إن حياتك صارت روتين.',c:()=>[
+  {t:'أبدأ هواية جديدة',f:()=>{fx({happy:12});return 'بديت تتعلم العود، وصار عندك شي تنتظره كل مساء.'}},
+  {t:'أغير مساري المهني',f:()=>{if(L.job)L.job=null;fx({smarts:5,happy:6});L.flags.change=1;return 'استقلت وقررت تبدأ من جديد في مجال تحبه.'}},
+  {t:'أقبل الحياة كما هي',f:()=>{fx({happy:-3});return 'قلت: الاستقرار نعمة.'}}]},
+ dispute:{a:[22,80],w:4,if:()=>married()&&L.partner.love<45,tag:'خلاف',t:()=>`الخلافات بينك وبين ${partnerWord()} زادت.`,c:()=>[
+  {t:'أجلس وأتفاهم بهدوء',f:()=>{L.partner.love+=20;fx({happy:3});return 'تكلمتوا من القلب، وصفت النفوس.'}},
+  {t:'أطنّش، بتعدي',f:()=>{L.partner.love-=12;return 'الصمت زاد المسافة بينكم.'}},
+  {t:'ننفصل',if:()=>L.partner.love<30,f:()=>divorce()}]},
+ parCare:{a:[32,60],w:3,once:1,if:()=>L.par.alive,tag:'العائلة',t:()=>'والدك تعب ويحتاج رعاية يومية.',c:()=>[
+  {t:'أتكفل برعايته بنفسي',f:()=>{fx({happy:-4,health:-3});L.par.love+=20;L.flags.dutiful=1;if(L.job)L.job.perf-=10;return 'تعبت، بس دعواته صارت ترافقك في كل خطوة.'}},
+  {t:'أوفر له ممرض (20,000)',f:()=>{pay(20000);L.par.love+=8;return 'وفرت له رعاية ممتازة.'}},
+  {t:'أخلي إخواني يتكفلون',f:()=>{L.par.love-=15;fx({happy:-5});return 'إخوانك عتبوا عليك، والعتب ما ينسى.'}}]},
+ retire:{a:[58,70],w:6,once:1,if:()=>L.job,tag:'تقاعد',t:()=>'الشركة تعرض عليك تقاعد مبكر براتب تقاعدي.',c:()=>[
+  {t:'أتقاعد وأرتاح',f:()=>{L.pension=Math.round(sal()*.5);L.job=null;fx({happy:12});return `تقاعدت. راتبك التقاعدي ${fmt(L.pension)} ريال بالسنة.`}},
+  {t:'أكمل شغل',f:()=>'كملت. الشغل يحسسك إنك حي.'}]},
+ grandkids:{a:[60,95],w:3,once:1,if:()=>L.kids.some(k=>k.age>=25),tag:'الأحفاد',t:()=>'أحفادك تجمعوا حولك ويبونك تحكي لهم قصة.',c:()=>[
+  {t:'أحكي لهم قصة حياتي',f:()=>{fx({happy:15});return 'ضحكوا وانبهروا، وانت تشوف حياتك بعيونهم.'}},
+  {t:'أعلمهم درس من أخطائي',f:()=>{fx({happy:8});return 'سمعوك باهتمام. يمكن يتجنبون اللي وقعت فيه.'}}]},
+
+ /* ---- المشروع ---- */
+ compet:{a:[18,90],w:4,if:()=>L.biz,tag:'منافسة',t:()=>`منافس فتح جنب ${L.biz.name} بأسعار أقل.`,c:()=>[
+  {t:'أنزل أسعاري',f:()=>{L.biz.rep+=5;L.biz.cut=1;return 'حافظت على زباينك بس الأرباح بتقل.'}},
+  {t:'أطور الجودة (15,000)',f:()=>{pay(15000);L.biz.rep+=15;return 'الجودة فرقت، والزباين لاحظوا.'}},
+  {t:'أتجاهله',f:()=>{L.biz.rep-=12;return 'خسرت جزء من زباينك.'}}]},
+ investor:{a:[18,90],w:3,if:()=>L.biz&&L.biz.lvl>=2&&(L.biz.share||1)===1,tag:'مستثمر',t:()=>`مستثمر معجب بـ ${L.biz.name} ويعرض يشتري 40% منه.`,c:()=>[
+  {t:`أبيع 40% (${fmt(L.biz.value*.55)})`,f:()=>{L.money+=Math.round(L.biz.value*.55);L.biz.share=.6;L.biz.rep+=10;return 'صار عندك شريك قوي وسيولة.'}},
+  {t:`أبيع المشروع كامل (${fmt(L.biz.value*1.4)})`,f:()=>{L.money+=Math.round(L.biz.value*1.4);L.biz=null;fx({happy:8});return 'بعت المشروع بربح ممتاز. صفحة وانطوت.'}},
+  {t:'أرفض، المشروع حقي',f:()=>'رفضت العرض.'}]},
+ viral:{a:[18,90],w:3,if:()=>L.biz,tag:'ترند',t:()=>`مشهور صوّر في ${L.biz.name} والمقطع انتشر!`,c:()=>[
+  {t:'أستغل الموجة بعروض (10,000)',f:()=>{pay(10000);L.biz.rep+=28;return 'الطوابير صارت توصل للشارع!'}},
+  {t:'أخليها طبيعية',f:()=>{L.biz.rep+=12;return 'زاد الإقبال شوي.'}}]},
+ theft:{a:[18,90],w:2,if:()=>L.biz&&L.biz.lvl>=2,tag:'خيانة',t:()=>'اكتشفت إن موظف كان يختلس من الصندوق.',c:()=>[
+  {t:'أبلغ الجهات',f:()=>{L.money+=8000;return 'رجعت جزء من الفلوس وانحل الموضوع نظامياً.'}},
+  {t:'أفصله وأسامحه',f:()=>{L.biz.rep+=4;fx({happy:2});return 'فصلته وسامحته. الكلام انتشر إنك صاحب أخلاق.'}}]},
+ importIdea:{a:[20,60],w:6,once:1,if:()=>L.flags.import_idea&&!L.biz,tag:'فكرة قديمة',t:()=>'تذكرت البضاعة الرخيصة اللي شفتها في سفرتك. تفتح متجر استيراد؟',c:()=>[
+  {t:'أفتحه (40,000)',if:()=>canPay(40000),f:()=>{pay(40000);startBiz('imp');return 'افتتحت متجر الاستيراد. الفكرة صارت حقيقة.'}},
+  {t:'مو الحين',f:()=>'أجلت الفكرة.'}]},
+
+ /* ---- الشهرة ---- */
+ ad:{a:[14,90],w:4,if:()=>L.fame&&L.fame.f>20000,tag:'إعلان',t:()=>`شركة تبي إعلان في حسابك مقابل ${fmt(L.fame.f*.6)} ريال، بس المنتج مستواه ضعيف.`,c:()=>[
+  {t:'أقبل',f:()=>{L.money+=Math.round(L.fame.f*.6);L.fame.f=Math.round(L.fame.f*.92);return 'دخلت الفلوس، وبعض المتابعين انتقدوك.'}},
+  {t:'أرفض، سمعتي أهم',f:()=>{L.fame.f=Math.round(L.fame.f*1.1);fx({happy:3});return 'متابعينك قدروا صدقك وزادوا.'}}]},
+ trendBad:{a:[14,90],w:2,if:()=>L.fame&&L.fame.f>50000,tag:'هجوم',t:()=>'مقطع قديم لك انتشر خارج سياقه، والناس هاجمتك.',c:()=>[
+  {t:'أعتذر وأوضح',f:()=>{L.fame.f=Math.round(L.fame.f*.95);return 'اعتذارك هدّأ الموضوع.'}},
+  {t:'أتجاهل',f:()=>{L.fame.f=Math.round(L.fame.f*(P(.5)?1.2:.7));fx({happy:-6});return 'الموجة أخذت وقتها وعدت.'}},
+  {t:'أقفل حساباتي',f:()=>{L.fame=null;fx({happy:5});return 'قفلت كل شيء، وارتحت من الضجيج.'}}]}
+};
+const RAND=Object.entries(EV).filter(([k,e])=>e.a);
+const TRAV=[
+ d=>({t:`في ${d.t}، ضاع جوازك قبل الرحلة بيوم!`,c:[{t:'أروح السفارة',f:()=>{pay(1500);return 'خلصت أوراقك بعد يومين تعب.'}},{t:'أدوره بكل مكان',f:()=>P(.5)?'لقيته تحت سرير الفندق!':(pay(2500),'ما لقيته وتأخرت رحلتك.')}]}),
+ d=>({t:`في الطيارة لـ${d.t} جلس جنبك رجل أعمال وتكلمتوا كثير.`,c:[{t:'أعطيه رقمي',f:()=>{L.flags.contact=1;L.queue.push({id:'network'});return 'تبادلتوا الأرقام. يمكن تكون بداية شيء.'}},{t:'أنام وأرتاح',f:()=>(fx({health:2}),'نمت طول الرحلة.')}]}),
+ d=>({t:`سوق شعبي في ${d.t} فيه بضاعة حلوة وأسعارها رخيصة جداً.`,c:[{t:'أدرس فكرة استيرادها',f:()=>{L.flags.import_idea=1;return 'سجلت أرقام الموردين. الفكرة بتنتظرك.'}},{t:'أشتري لي هدايا بس',f:()=>{pay(800);fx({happy:3});return 'رجعت بشنطة مليانة هدايا.'}}]}),
+ d=>({t:`عرضوا عليك مغامرة خطيرة في ${d.t}: قفز بالمظلة.`,c:[{t:'أقفز!',f:()=>P(.9)?(fx({happy:15}),'أعظم لحظة في حياتك!'):(fx({health:-20}),'الهبوط كان قاسي وانكسرت رجلك.')},{t:'أتفرج من تحت',f:()=>'تفرجت وصورت.'}]}),
+ d=>({t:`تعرفت في ${d.t} على عائلة محلية عزمتك على العشاء.`,c:[{t:'أقبل العزيمة',f:()=>(fx({happy:8,smarts:2}),'أكلت أطيب أكل وتعرفت على ثقافة جديدة.')},{t:'أعتذر بأدب',f:()=>'اعتذرت ورجعت للفندق.'}]})
+];
+
+/* ============ منطق اللعب ============ */
+function wed(h,txt){L.partner.status='married';L.partner.love=85;fx({happy:h});ach('wed');L.queue.push({id:'honeymoon'});return txt}
+function divorce(){const n=L.partner.name;L.partner=null;const c=Math.round(Math.max(0,L.money)*.3);pay(c);fx({happy:-15});return `انفصلت عن ${n}. ${c?'وتقاسمتوا '+fmt(c)+' ريال.':''}`}
+function startBiz(id){const d=BIZ[id];L.biz={id,name:d.t,lvl:1,rep:50,value:d.cost,last:0,years:0,share:1};ach('biz')}
+function addTrip(t){if(!L.trips.includes(t.id))L.trips.push(t.id);if(L.trips.length>=5)ach('trav5');if(L.trips.length>=10)ach('trav10')}
+function bizMax(){return S.own.t.includes('global')?8:5}
+
+function yearPass(){
+ if(L.queue.length){showNext();return}
+ L.age++;
+ const st=L.st;const e=entry();
+ L.ap=apFor(L.age);
+ L.par.age++;
+ if(L.age<6&&L.age>0)note(pick(KIDMEM));
+ if(L.age===6&&L.sc!=='expat'&&L.sc!=='heir')note('دخلت المدرسة. شنطة جديدة وخوف أول يوم.');
+ if(L.age===12&&L.edu.level===0)note('انتقلت للمرحلة المتوسطة.');
+ if(L.age===15&&L.edu.level===0)note('بدأت المرحلة الثانوية.');
+ if(L.age===18&&L.edu.level===0){L.edu.level=1;L.edu.nisba=clamp(st.smarts*.55+44+R(-5,5)+(L.edu.bonus||0),50,99);note(`تخرجت من الثانوية بنسبة ${L.edu.nisba}%.`);ach('hs');L.queue.push({id:'after_hs'})}
+ if(L.age===18&&L.perk==='rich'){L.money+=150000;note('أبوك أهداك 150,000 ريال: «ابدأ فيها حياتك، وورني شطارتك».')}
+ // الدراسة
+ const u=L.edu.uni;
+ if(u){
+  if(u.priv)pay(35000);
+  if(P(st.smarts<40?.3:st.smarts<60?.1:.03))note('رسبت في مواد وتأخرت سنة.');else u.left--;
+  if(u.left<=0){L.edu.uni=null;
+   if(u.dip){L.edu.level=Math.max(L.edu.level,2);note('تخرجت من الدبلوم المهني!');}
+   else if(u.master){L.edu.level=4;note('حصلت على الماجستير!');ach('master')}
+   else{L.edu.level=3;L.edu.major=u.major;note(`تخرجت من الجامعة: ${MAJ.find(m=>m.id===u.major).t}!`);ach('grad')}
+   fx({happy:10})}
+ }
+ // الصحة والعمر
+ if(L.age>45)stat('health',-R(0,2));
+ if(L.age>65)stat('health',-R(1,4));
+ if(L.age>50)stat('looks',-R(0,2));
+ if(L.flags.sick){if(P(.3)){L.flags.sick=0;note('التعب راح من نفسه، الحمد لله.')}else{stat('health',-5);note('التعب مستمر… يمكن لازم تراجع طبيب.')}}
+ if(L.age<35&&st.health<60)stat('health',2);
+ if(st.health<25)note('صحتك في خطر! زور الطبيب أو تمرّن.');
+ if(st.happy<15)stat('health',-3);
+ stat('happy',Math.sign(55-st.happy));
+ // المال
+ let inc=0,out=0;
+ if(L.job){
+  const j=L.job,d=jobDef(j.id);inc+=sal();j.years++;j.perf=clamp(j.perf+R(-8,4));
+  if(j.perf>=75&&j.lvl<6&&P(.35)){j.lvl++;note(`ترقيت في شغلك! صرت بالمستوى ${j.lvl}.`);ach('promo')}
+  else if(j.perf<22&&P(.45)){note(`انفصلت من وظيفة ${jt(d)} بسبب ضعف الأداء.`);L.job=null;stat('happy',-10)}
+  if(L.job&&d.max&&L.age>d.max){note('اعتزلت الملاعب. جسمك قال كلمته.');L.job=null}
+ }
+ if(L.pension)inc+=L.pension;
+ if(L.biz){
+  const b=L.biz,d=BIZ[b.id];let p=d.base*b.lvl*(.5+b.rep/100)*(.5+Math.random());
+  if(b.cut){p*=.6;b.cut=0}
+  if(P(d.risk*(1-b.rep/160)))p=-d.base*b.lvl*(.3+Math.random()*.8);
+  p=Math.round(p*(b.share||1));b.last=p;inc+=p;b.years++;
+  b.value=Math.max(10000,Math.round(d.cost*b.lvl*.75+Math.max(0,p)*3));b.rep=clamp(b.rep-3);
+  note(p>=0?`${b.name} ربّح ${fmt(p)} ريال هالسنة.`:`${b.name} خسر ${fmt(-p)} ريال هالسنة.`);
+ }
+ const iv=L.inv;
+ if(iv.stocks)iv.stocks=Math.round(iv.stocks*(1+R(-22,30)/100));
+ if(iv.gold)iv.gold=Math.round(iv.gold*(1+R(-4,11)/100));
+ if(iv.fund){iv.fund=Math.round(iv.fund*(1+R(1,6)/100));inc+=Math.round(iv.fund*.05)}
+ if(L.home)L.home.value=Math.round(L.home.value*1.02);
+ if(L.car)L.car.value=Math.round(L.car.value*.88);
+ if(L.fame){inc+=Math.round(L.fame.f*.35);if(L.fame.f>=100000)ach('fame')}
+ if(L.loan>0){L.loan=Math.round(L.loan*1.05);const pmt=Math.min(L.loan,Math.max(12000,Math.round(L.loan*.12)));out+=pmt;L.loan-=pmt}
+ const indep=L.age>=23||L.job||married()||L.flags.expat||(L.sc==='zero'&&L.age>=18);
+ if(indep){out+=18000+(L.home?0:24000)+(married()?15000:0)+L.kids.filter(k=>k.age<22).length*12000+(L.car?5000:0)}
+ L.money+=inc-out;
+ if(indep||inc)note(`الدخل ${fmt(inc)} ريال، والمصاريف ${fmt(out)} ريال.`);
+ if(L.money<0){L.loan+=-L.money;note(`فلوسك ما كفت، فتراكم عليك دين ${fmt(-L.money)} ريال.`);L.money=0;stat('happy',-8)}
+ if(L.loan>300000&&L.loan>3*Math.max(inc,1)&&!L.queue.some(q=>q.id==='bankrupt'))L.queue.push({id:'bankrupt'});
+ if(worth()>=1e6)ach('mill');
+ // العلاقات
+ if(L.partner){L.partner.age++;if(married()){L.partner.love=clamp(L.partner.love-R(2,6));if(L.partner.love<8&&P(.5)){note(divorce()+' (طلبت/طلب الطرف الثاني الانفصال)')}}}
+ L.kids.forEach(k=>{k.age++;if(k.age===18&&!k.q){k.q=1;L.queue.push({id:'kid18',d:{name:k.name,g:k.g}})}});
+ if(L.babyNext){L.babyNext=0;const kg=P(.5)?'m':'f',kn=pick(kg==='m'?MN:FN);L.kids.push({name:kn,g:kg,age:0});note(`رزقكم الله ${kg==='m'?'بولد':'ببنت'} وسميتوه${kg==='f'?'ا':''} «${kn}».`);fx({happy:12});ach('kid')}
+ if(L.par.alive&&L.par.age>70&&P(((L.par.age-68)/30)**2)){L.par.alive=false;L.queue.unshift({id:'par_die'})}
+ // الموت
+ if(L.age>=90)ach('old');
+ if(st.health<=0||(L.age>=60&&P(((L.age-55)/45)**3*(1.6-st.health/100)))){die();return}
+ // حدث عشوائي
+ if(L.age>=3&&P(.8)){
+  const pool=RAND.filter(([k,ev])=>L.age>=ev.a[0]&&L.age<=ev.a[1]&&!(ev.once&&L.flags['ev_'+k])&&(!ev.if||ev.if()));
+  let tot=pool.reduce((s,[,ev])=>s+ev.w,0),r=Math.random()*tot;
+  for(const[k,ev]of pool){r-=ev.w;if(r<=0){L.queue.push({id:k});if(ev.once)L.flags['ev_'+k]=1;break}}
+ }
+ save();render();showNext();
+}
+
+function die(){
+ L.alive=false;const w=worth();
+ const cause=L.st.health<=0?'المرض':pick(['الشيخوخة',g('سكتة قلبية وهو نايم','سكتة قلبية وهي نايمة'),'تعب الكبر']);
+ note(`انتهت رحلتك بعمر ${L.age} بسبب ${cause}. الله يرحمك.`);
+ let gem=5+Math.floor(L.age/10)+(w>=1e6?10:0)+Math.floor(L.trips.length/2);
+ if(L.sc==='zero')gem=Math.round(gem*2);
+ S.gems+=gem;L.earned+=gem;L.endGem=gem;L.cause=cause;
+ S.best.unshift({name:L.name,age:L.age,worth:w});S.best=S.best.slice(0,10);
+ S.screen='dead';save();render();
+}
+
+/* ============ الأفعال ============ */
+const needAP=()=>{if(L.ap<=0){toast('خلصت طاقتك لهالسنة. اضغط «سنة جديدة».');return false}L.ap--;return true};
+const ACT={
+ // دراسة
+ studyHard:()=>{if(!needAP())return;fx({smarts:R(4,7),happy:-2});return 'ذاكرت بجد. عقلك يشكرك.'},
+ tutor:()=>{if(!needAP())return;fx({smarts:R(5,8)});return 'أهلك جابوا لك مدرس خصوصي، وتحسن مستواك.'},
+ dropUni:()=>{L.edu.uni=null;fx({happy:3});return 'تركت الدراسة. قرار كبير.'},
+ goUni:()=>{L.queue.unshift({id:'majors'});closeSheet();showNext()},
+ diploma:()=>{L.edu.uni={major:'dip',left:2,dip:1};return 'سجلت في دبلوم مهني لمدة سنتين.'},
+ master:()=>{const sch=L.st.smarts>=80;if(!sch){if(!canPay(60000))return toast('تحتاج 60,000 ريال أو ذكاء 80+ للمنحة');pay(60000)}L.edu.uni={major:L.edu.major,left:2,master:1};return sch?'حصلت على منحة ماجستير كاملة!':'سجلت في الماجستير على حسابك.'},
+ code:()=>{if(!needAP())return;L.flags.codeXp=(L.flags.codeXp||0)+1;fx({smarts:3});if(L.flags.codeXp>=3&&!L.flags.coder){L.flags.coder=1;return 'خلصت المسار كامل: صرت مبرمج تقدر تتوظف أو تأسس شركة تقنية!'}return `كملت جزء من دورة البرمجة (${Math.min(L.flags.codeXp,3)}/3).`},
+ art:()=>{if(!needAP())return;L.flags.artXp=(L.flags.artXp||0)+1;fx({happy:4});if(L.flags.artXp>=2&&!L.flags.artist){L.flags.artist=1;return 'أعمالك صارت احترافية. تقدر تشتغل مصمم!'}return 'رسمت كثير هالسنة، وإيدك تتحسن.'},
+ marketing:()=>{if(!canPay(3000))return toast('تحتاج 3,000 ريال');if(!needAP())return;pay(3000);L.flags.marketer=1;return 'خلصت دورة التسويق الرقمي. أي مشروع لك بيبدأ بسمعة أعلى.'},
+ // عمل
+ apply:id=>{const d=jobDef(id);if(!needAP())return;let ch=.35+(L.st.smarts-50)/140+(L.st.looks-50)/280+(L.edu.level-d.edu)*.1;if(L.flags.caught)ch-=.05;
+  if(P(Math.max(.12,Math.min(.9,ch)))){L.job={id,lvl:1,perf:55,years:0,part:!!L.edu.uni||L.age<18};ach('job');fx({happy:6});return `مبروك! انقبلت ${jt(d)}${L.job.part?' (دوام جزئي)':''}.`}fx({happy:-4});return 'اعتذروا عن قبولك هالمرة. جرب مرة ثانية أو طوّر نفسك.'},
+ workHard:()=>{if(!needAP())return;L.job.perf=clamp(L.job.perf+R(12,18));fx({happy:-3,health:-1});return 'اشتغلت فوق المطلوب، ومديرك لاحظ.'},
+ raise:()=>{if(!needAP())return;if(L.job.perf>=60&&P(L.job.perf/140)){L.job.lvl++;ach('promo');return `وافقوا! صرت بالمستوى ${L.job.lvl}.`}L.job.perf-=5;return 'رفض المدير: «بعدين نشوف».'},
+ quit:()=>{const t=jt(jobDef(L.job.id));L.job=null;return `استقلت من وظيفة ${t}.`},
+ // مال
+ invest:k=>{const x=Math.round(L.money*.25);if(x<1000)return toast('فلوسك قليلة للاستثمار');pay(x);L.inv[k]+=x;return `استثمرت ${fmt(x)} ريال.`},
+ sell:k=>{const x=L.inv[k];L.money+=x;L.inv[k]=0;return `سيّلت ${fmt(x)} ريال.`},
+ loan:()=>{L.loan+=50000;L.money+=50000;return 'أخذت قرض 50,000 ريال. الفائدة 5% بالسنة.'},
+ repay:()=>{const x=Math.min(L.loan,L.money);pay(x);L.loan-=x;return `سددت ${fmt(x)} ريال من القرض.`},
+ buyHome:t=>{const h=t==='villa'?{t:'فيلا',value:1200000}:{t:'شقة',value:450000};const down=Math.round(h.value*.2);if(!canPay(down))return toast(`تحتاج دفعة أولى ${fmt(down)} ريال`);pay(down);L.loan+=h.value-down;if(L.home)L.money+=L.home.value;L.home=h;ach('home');fx({happy:10});return `اشتريت ${h.t} بتمويل. مبروك البيت!`},
+ buyCar:t=>{const c=t==='lux'?{t:'سيارة فخمة',value:250000}:{t:'سيارة اقتصادية',value:70000};if(!canPay(c.value))return toast('ما عندك المبلغ كاش');pay(c.value);if(L.car)L.money+=L.car.value;L.car=c;fx({happy:t==='lux'?8:4});return `اشتريت ${c.t}.`},
+ // مشروع
+ found:id=>{const d=BIZ[id];if(!canPay(d.cost))return toast(`تحتاج ${fmt(d.cost)} ريال`);if(!needAP())return;pay(d.cost);startBiz(id);if(L.flags.marketer)L.biz.rep+=15;return `أسست «${d.t}»! بداية الحلم.`},
+ foundLoan:id=>{const d=BIZ[id],own=Math.round(d.cost*.3);if(!canPay(own))return toast(`تحتاج ${fmt(own)} ريال كمساهمة`);if(!needAP())return;pay(own);L.loan+=d.cost-own;startBiz(id);if(L.flags.marketer)L.biz.rep+=15;return `أسست «${d.t}» بتمويل بنكي. الضغط كبير.`},
+ focus:()=>{if(!needAP())return;L.biz.rep=clamp(L.biz.rep+R(8,14));fx({happy:-2});return 'ركزت على تفاصيل المشروع، والزباين حسوا بالفرق.'},
+ promo:()=>{const c=8000*L.biz.lvl;if(!canPay(c))return toast(`تحتاج ${fmt(c)} ريال`);pay(c);L.biz.rep=clamp(L.biz.rep+R(10,20));return 'حملة تسويق ناجحة.'},
+ expand:()=>{const b=L.biz,c=BIZ[b.id].cost*b.lvl;if(!canPay(c))return toast(`تحتاج ${fmt(c)} ريال`);if(!needAP())return;pay(c);b.lvl++;if(b.lvl>=5)ach('biz5');if(b.lvl>=8)ach('global');return `توسعت: ${BRANCH[b.lvl]}!`},
+ sellBiz:()=>{const v=Math.round(L.biz.value*(L.biz.share||1));L.money+=v;const n=L.biz.name;L.biz=null;return `بعت «${n}» بـ ${fmt(v)} ريال.`},
+ // علاقات
+ parents:()=>{if(!needAP())return;L.par.love=clamp(L.par.love+12);fx({happy:5});return pick(['قضيت يوم كامل مع أهلك، وأمك طبخت لك أكلتك المفضلة.','طلعتوا نزهة عائلية للبر.','سولفت مع أبوك ساعات عن أيامه.'])},
+ friends:()=>{if(!needAP())return;fx({happy:7});return pick(['طلعتوا كشتة، وسهرتوا على النار.','لعبتوا بلوت لين الفجر.','رحتوا مطعم جديد والكل انبسط.'])},
+ meet:()=>{if(!needAP())return;const n=pick(L.g==='m'?MN:FN);L.friends.push(n);fx({happy:4});if(L.age>=20&&P(.3))L.queue.push({id:'network'});return `تعرفت على ${n}، وصار بينكم ود.`},
+ search:()=>{if(!needAP())return;const d={name:pick(L.g==='m'?FN:MN),age:L.age+R(-4,3),trait:pick(TRAITS)};L.queue.push({id:'cand',d});closeSheet();showNext()},
+ date:()=>{if(!needAP())return;L.partner.love=clamp(L.partner.love+15);fx({happy:6});return pick(['طلعتوا عشاء رومانسي.','سافرتوا ويكند قصير.','جلستوا على البحر وتكلمتوا عن أحلامكم.'])},
+ baby:()=>{if(!needAP())return;if(P(.6)){L.babyNext=1;return 'عندكم خبر حلو… الضيف الجديد جاي السنة الجاية!'}return 'ما صار نصيب هالسنة.'},
+ divorce:()=>divorce(),
+ kidsTime:()=>{if(!needAP())return;fx({happy:8});return 'لعبت مع العيال وضحكتوا من قلب.'},
+ // سفر
+ trip:id=>{const t=TRIPS.find(x=>x.id===id);if(!canPay(t.cost))return toast(`تحتاج ${fmt(t.cost)} ريال`);if(!needAP())return;pay(t.cost);addTrip(t);fx({happy:R(8,14)});note(`سافرت ${t.t} و${t.ad}.`);if(P(.75)){L.queue.push({id:'_trav',d:t,k:R(0,TRAV.length-1)})}closeSheet();save();render();showNext()},
+ // أنشطة
+ gym:()=>{if(!needAP())return;fx({health:R(6,10),looks:2});return L.age<14?'لعبت كورة مع عيال الحارة لين المغرب.':'تمرنت في النادي طول السنة.'},
+ read:()=>{if(!needAP())return;fx({smarts:R(3,6)});return `قريت ${R(6,20)} كتاب هالسنة.`},
+ rest:()=>{if(!needAP())return;fx({happy:R(6,10),health:2});return 'أخذت إجازة واسترخيت.'},
+ doctor:()=>{if(!canPay(1500))return toast('تحتاج 1,500 ريال');if(!needAP())return;pay(1500);L.flags.sick=0;fx({health:R(8,14)});return 'راجعت الطبيب وصحتك تحسنت.'},
+ volunteer:()=>{if(!needAP())return;L.flags.volunteer=(L.flags.volunteer||0)+1;fx({happy:7});return 'تطوعت في جمعية خيرية. شعور ما يوصف.'},
+ channel:()=>{L.fame={f:R(50,300)};return 'افتتحت قناتك! أول متابعين وصلوا.'},
+ content:()=>{if(!needAP())return;const add=Math.round((L.st.looks+L.st.happy)/2*R(40,320)*(1+L.fame.f/80000));L.fame.f+=add;return `نزلت محتوى وزاد متابعينك ${fmt(add)}.`}
+};
+
+/* ============ القوائم ============ */
+const CATS=[
+ {id:'study',t:'الدراسة',ic:'study',min:6},
+ {id:'work',t:'العمل',ic:'work',min:16},
+ {id:'money',t:'المال',ic:'money',min:18},
+ {id:'biz',t:'المشروع',ic:'biz',min:18},
+ {id:'love',t:'العلاقات',ic:'love',min:6},
+ {id:'travel',t:'السفر',ic:'travel',min:16},
+ {id:'life',t:'الأنشطة',ic:'life',min:5},
+ {id:'fame',t:'الشهرة',ic:'star',min:14,stage:'fame'}
+];
+const opt=(t,s,btn,act,arg='',dis=false,cls='')=>`<div class="opt"><div><b>${t}</b>${s?`<small>${s}</small>`:''}</div><button class="${cls}" data-a="${act}" data-g="${arg}" ${dis?'disabled':''}>${btn}</button></div>`;
+const box=(t,big,s='')=>`<div class="box"><small>${t}</small><span class="big">${big}</span>${s?`<small>${s}</small>`:''}</div>`;
+const SHEETS={
+ study:()=>{let h=box('مستواك',EDU[L.edu.level]+(L.edu.major?` – ${MAJ.find(m=>m.id===L.edu.major).t}`:''),L.edu.uni?`تدرس حالياً${L.edu.uni.dip?' دبلوم':L.edu.uni.master?' ماجستير':' '+MAJ.find(m=>m.id===L.edu.uni.major).t} – باقي ${L.edu.uni.left} سنة`:'');
+  if(L.age<18||L.edu.uni)h+=opt('ذاكر بجد','يرفع الذكاء','ذاكر','studyHard');
+  if(L.age<18&&L.sc!=='zero')h+=opt('دروس خصوصية','أهلك يدفعون','اطلب','tutor');
+  if(L.edu.uni)h+=opt('اترك الدراسة','قرار ما فيه رجعة','اترك','dropUni');
+  if(L.age>=18&&!L.edu.uni){
+   if(L.edu.level===1||L.edu.level===2)h+=opt('التحق بالجامعة',`نسبتك ${L.edu.nisba}%`,'سجّل','goUni','',false,'tl');
+   if(L.edu.level===1)h+=opt('دبلوم مهني','سنتين وتطلع بشهادة','سجّل','diploma');
+   if(L.edu.level===3)h+=opt('ماجستير','منحة إذا ذكاؤك 80+، وإلا 60,000 ريال','سجّل','master');
+  }
+  h+='<p class="sub">مهارات</p>';
+  if(L.age>=10&&!L.flags.coder)h+=opt('تعلّم البرمجة أونلاين',`3 مراحل، يفتح وظائف ومشاريع تقنية (${Math.min(L.flags.codeXp||0,3)}/3)`,'تعلّم','code');
+  if(!L.flags.artist)h+=opt('تعلّم الرسم والتصميم','يفتح وظيفة مصمم','تعلّم','art');
+  if(L.age>=16&&!L.flags.marketer)h+=opt('دورة تسويق رقمي','3,000 ريال – سمعة أعلى لمشاريعك','سجّل','marketing');
+  if(L.flags.coder)h+=box('مهارة','مبرمج');
+  return h},
+ work:()=>{let h='';
+  if(L.job){const d=jobDef(L.job.id);h+=box('وظيفتك',jt(d),`المستوى ${L.job.lvl} – الراتب ${fmt(sal())} ريال/سنة – الأداء ${L.job.perf}%`);
+   h+=opt('اشتغل بجد','يرفع الأداء','اشتغل','workHard')+opt('اطلب ترقية','تحتاج أداء 60%+','اطلب','raise')+opt('استقل','تترك الوظيفة','استقل','quit');return h}
+  h+='<p class="sub">الوظائف</p>';
+  JOBS.forEach(j=>{const ok=L.age>=(j.min||18)&&(!j.max||L.age<=j.max);if(!ok)return;
+   let why='';if(L.edu.level<j.edu)why=`تحتاج ${EDU[j.edu]}`;
+   if(j.major&&!(j.major.includes(L.edu.major)||(j.flag&&L.flags[j.flag])))why=why||`تخصص ${j.major.map(m=>MAJ.find(x=>x.id===m).t).join(' أو ')}`;
+   if(j.flag&&!j.major&&!L.flags[j.flag])why=j.flag==='athlete'?'تحتاج موهبة رياضية':'تحتاج مهارة الرسم';
+   if(j.flag==='coder'&&L.flags.coder)why='';
+   if(L.age<18&&j.id!=='cashier')return;
+   h+=opt(jt(j),why||`${fmt(j.sal)} ريال/سنة`,'قدّم','apply',j.id,!!why)});
+  return h},
+ money:()=>{let h=box('صافي ثروتك',SAR(worth()),`نقد ${fmt(L.money)} – ديون ${fmt(L.loan)}`);
+  h+='<p class="sub">استثمار (ربع نقدك كل مرة)</p>';
+  [['stocks','الأسهم','عائد عالي ومخاطرة عالية'],['gold','الذهب','ثابت ويحمي من التقلبات'],['fund','صندوق عقاري','نمو هادي + توزيعات 5%']].forEach(([k,t,s])=>{
+   h+=`<div class="opt"><div><b>${t}: <span class="num">${fmt(L.inv[k])}</span></b><small>${s}</small></div><button data-a="invest" data-g="${k}">استثمر</button><button data-a="sell" data-g="${k}" ${L.inv[k]?'':'disabled'}>سيّل</button></div>`});
+  h+='<p class="sub">البنك</p>'+opt('قرض شخصي 50,000','فائدة 5% وقسط سنوي','خذ','loan','',!(L.job||L.biz)&&L.age<22)+opt('سدّد القرض',`عليك ${fmt(L.loan)} ريال`,'سدّد','repay','',!L.loan||!L.money);
+  h+='<p class="sub">ممتلكات</p>'+(L.home?box('بيتك',L.home.t,`قيمته ${fmt(L.home.value)} ريال`):'')+(L.car?box('سيارتك',L.car.t,`قيمتها ${fmt(L.car.value)} ريال`):'');
+  if(!L.home||L.home.t!=='فيلا')h+=opt(L.home?'فيلا':'شقة',L.home?'1,200,000 – دفعة 240,000':'450,000 – دفعة 90,000','اشترِ','buyHome',L.home?'villa':'apt');
+  h+=opt('سيارة اقتصادية','70,000 كاش','اشترِ','buyCar','eco')+opt('سيارة فخمة','250,000 كاش','اشترِ','buyCar','lux');
+  return h},
+ biz:()=>{let h='';
+  if(L.biz){const b=L.biz;h+=box(b.name,`المستوى ${b.lvl} – ${BRANCH[b.lvl]}`,`السمعة ${b.rep}% – القيمة ${fmt(b.value)} – آخر سنة ${b.last>=0?'ربح':'خسارة'} ${fmt(Math.abs(b.last))}${b.share<1?' – حصتك 60%':''}`);
+   h+=opt('ركّز على المشروع','يرفع السمعة','ركّز','focus')+opt('حملة تسويق',`${fmt(8000*b.lvl)} ريال`,'أطلق','promo');
+   h+=b.lvl<bizMax()?opt('وسّع المشروع',`${fmt(BIZ[b.id].cost*b.lvl)} ريال – ${BRANCH[b.lvl+1]}`,'وسّع','expand','',false,'tl'):box('التوسع',b.lvl>=8?'وصلت للعالمية':'وصلت للحد الأقصى',S.own.t.includes('global')?'':'افتح مرحلة «التوسع العالمي» من المتجر لتكمل');
+   h+=opt('بِع المشروع',`تقريباً ${fmt(b.value*(b.share||1))} ريال`,'بِع','sellBiz');return h}
+  h+='<p class="sub">أسّس مشروعك</p>';
+  for(const[id,d]of Object.entries(BIZ)){if(d.hidden)continue;const locked=d.need&&!L.flags[d.need];
+   h+=`<div class="opt"><div><b>${d.t}</b><small>${locked?(d.need==='coder'?'تحتاج تكون مبرمج':'تحتاج فكرة من السفر'):`رأس المال ${fmt(d.cost)} ريال – مخاطرة ${Math.round(d.risk*100)}%`}</small></div><button class="tl" data-a="found" data-g="${id}" ${locked?'disabled':''}>كاش</button><button data-a="foundLoan" data-g="${id}" ${locked?'disabled':''}>بتمويل</button></div>`}
+  return h},
+ love:()=>{let h='';
+  if(L.par.alive)h+=opt('أهلك',`المحبة ${clamp(L.par.love)}%`,'اقضِ وقت','parents');
+  h+=opt('الربع',L.friends.length?L.friends.slice(-4).join('، '):'ما عندك أصدقاء كثير','اطلع معهم','friends')+opt('تعرّف على ناس جدد','يمكن تفتح لك أبواب','تعرّف','meet');
+  if(L.age>=20){h+='<p class="sub">شريك الحياة</p>';
+   if(!L.partner)h+=opt(L.g==='m'?'دوّر على زوجة':'دوّري على زوج','الأهل يرشحون والقرار لك','ابحث','search','',false,'tl');
+   else if(L.partner.status==='engaged')h+=box(partnerWord(),L.partner.name,'الزواج السنة الجاية');
+   else{h+=box(partnerWord(),L.partner.name,`${L.partner.trait} – المحبة ${clamp(L.partner.love)}%`)+opt('وقت خاص سوا','يرفع المحبة','اطلعوا','date');
+    if(L.age<=50&&L.kids.length<6)h+=opt('طفل جديد','يكبر العيلة','نبي طفل','baby');
+    h+=opt('انفصال','قرار صعب','انفصل','divorce')}}
+  if(L.kids.length)h+='<p class="sub">العيال</p>'+box('عيالك',L.kids.map(k=>`${esc(k.name)} (${k.age})`).join('، '))+opt('وقت مع العيال','سعادة للكل','العب معهم','kidsTime');
+  return h},
+ travel:()=>box('الدول اللي زرتها',`<span class="num">${L.trips.length}</span> دولة`)+TRIPS.map(t=>opt(t.t+(L.trips.includes(t.id)?' (زرتها)':''),`${fmt(t.cost)} ريال – ${t.ad}`,'سافر','trip',t.id)).join(''),
+ life:()=>opt(L.age<14?'العب برا':'النادي الرياضي','يرفع الصحة','تمرّن','gym')+opt('القراءة','يرفع الذكاء','اقرأ','read')+opt('إجازة واسترخاء','يرفع السعادة','ارتاح','rest')+opt('زيارة الطبيب','1,500 ريال','راجع','doctor')+opt('التطوع',`تطوعت ${L.flags.volunteer||0} مرات`,'تطوع','volunteer'),
+ fame:()=>L.fame?box('متابعينك',`<span class="num">${fmt(L.fame.f)}</span>`,`دخل الإعلانات تقريباً ${fmt(L.fame.f*.35)} ريال/سنة`)+opt('صوّر ونزّل محتوى','المظهر والسعادة يزيدون التفاعل','صوّر','content','',false,'tl'):opt('افتح قناتك','بداية طريق الشهرة','افتح','channel','',false,'tl')
+};
+let curSheet=null;
+function openSheet(id){curSheet=id;$('#shT').textContent=CATS.find(c=>c.id===id).t;$('#shB').innerHTML=SHEETS[id]();$('#sheet').hidden=false}
+function closeSheet(){curSheet=null;$('#sheet').hidden=true}
+function refreshSheet(){if(curSheet==='store')return openStore();if(curSheet)$('#shB').innerHTML=SHEETS[curSheet]()}
+
+/* ============ الأحداث: العرض ============ */
+function showNext(){
+ if(!L||!L.alive||!$('#modal').hidden)return;
+ let q,tag,txt,ch;
+ while(true){
+  q=L.queue[0];if(!q)return;
+  try{
+   if(q.id==='_trav'){const ev=TRAV[q.k||0](q.d);tag='مغامرة سفر';txt=ev.t;ch=ev.c}
+   else{const ev=EV[q.id];if(!ev||(ev.if&&!ev.if()))throw 0;tag=ev.tag||'موقف';txt=ev.t(q.d);ch=ev.c(q.d).filter(c=>!c.if||c.if())}
+   if(!ch.length)throw 0;break;
+  }catch(e){L.queue.shift()}
+ }
+ $('#mTag').textContent='لو كنت مكانك… '+tag;$('#mT').innerHTML=txt;
+ $('#mC').innerHTML=ch.map((c,i)=>`<button data-i="${i}">${c.t}</button>`).join('');
+ $('#modal').hidden=false;
+ $('#mC').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.done){$('#modal').hidden=true;render();save();showNext();return}
+  L.queue.shift();let r;try{r=ch[+b.dataset.i].f()}catch(err){r='مرّ الموقف بسلام.'}
+  if(r){note(r);$('#mT').innerHTML=r}
+  $('#mC').innerHTML='<button class="go" data-done="1">تمام</button>';
+  if(!r){$('#modal').hidden=true;render();save();showNext()}
+  else if(!L.alive)$('#modal').hidden=true;
+  save()};
+ $('#mC button').focus();
+}
+
+/* ============ الرسم ============ */
+function avatar(o,w=200,h=160){
+ const a=o.age,kid=a<10,old=a>=60,s=a<4?.62:kid?.76:a<16?.88:1,f=o.g==='f';
+ const sky=a<6?['#ffd98a','#ffbf94']:a<18?['#8fd3ff','#ffe9b8']:a<45?['#ffad5c','#ffe1a6']:a<65?['#ef8754','#f9d29d']:['#c26a45','#f4c08a'];
+ const sunY=a<18?40:a<45?32:a<65?55:82, hair=old?'#d9d4cc':'#2a1a10', id='k'+Math.random().toString(36).slice(2,7);
+ const face=`<circle cx="0" cy="-70" r="24" fill="${o.skin}"/><circle cx="-8" cy="-72" r="2.6" fill="#2b1a10"/><circle cx="8" cy="-72" r="2.6" fill="#2b1a10"/><path d="M-7 -61 Q0 -55 7 -61" stroke="#2b1a10" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="-14" cy="-64" r="3.5" fill="#e0785a" opacity=".45"/><circle cx="14" cy="-64" r="3.5" fill="#e0785a" opacity=".45"/>`;
+ let head='';
+ if(kid)head=`<path d="M-25 -72 Q-26 -98 0 -98 Q26 -98 25 -72 Q18 -88 0 -86 Q-18 -88 -25 -72Z" fill="${hair}"/>`+(f?`<circle cx="22" cy="-86" r="6" fill="${o.color}"/>`:'');
+ else if(f)head=`<path d="M-34 -2 Q-36 -40 -30 -72 Q-28 -104 0 -104 Q28 -104 30 -72 Q36 -40 34 -2Z" fill="${o.hij}"/><path d="M-30 -72 Q-28 -104 0 -104 Q12 -104 20 -98 Q2 -96 -12 -80Z" fill="#ffffff" opacity=".18"/>`;
+ else head=`<path d="M-28 -70 Q-31 -101 0 -102 Q31 -101 28 -70 L36 -26 L24 -30 L21 -70 Q0 -84 -21 -70 L-24 -30 L-36 -26Z" fill="#fbfbf7"/><path d="M21 -70 L24 -30 L36 -26 L28 -70Z" fill="#d9d6cf"/><ellipse cx="0" cy="-92" rx="24" ry="6" fill="none" stroke="#1b1b1b" stroke-width="4"/>`;
+ const beard=!f&&!kid&&a>=20?`<path d="M-18 -64 Q-16 -44 0 -42 Q16 -44 18 -64 Q10 -56 0 -56 Q-10 -56 -18 -64Z" fill="${hair}"/>`:'';
+ const glasses=old?`<g fill="none" stroke="#2b1a10" stroke-width="2"><circle cx="-8" cy="-72" r="6"/><circle cx="8" cy="-72" r="6"/><path d="M-2 -72h4"/></g>`:'';
+ const body=`<path d="M-40 0 Q-38 -40 0 -46 Q38 -40 40 0Z" fill="${o.color}"/><path d="M8 -45 Q38 -40 40 0 L14 0Z" fill="#000" opacity=".14"/>`;
+ return `<svg viewBox="0 0 ${w} ${h}" class="scene" role="img" aria-label="${esc(o.name||'')} بعمر ${a}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
+ <rect width="${w}" height="${h}" fill="url(#${id})"/><circle cx="${w*.8}" cy="${sunY}" r="18" fill="#fff4c2" opacity=".9"/>
+ <path d="M0 ${h*.72} Q${w*.3} ${h*.6} ${w*.55} ${h*.7} T${w} ${h*.66} V${h} H0Z" fill="#e7b27a" opacity=".75"/>
+ <path d="M0 ${h*.84} Q${w*.4} ${h*.74} ${w} ${h*.82} V${h} H0Z" fill="#d48a52"/>
+ <ellipse cx="${w/2}" cy="${h-3}" rx="${44*s}" ry="5" fill="#00000030"/>
+ <g transform="translate(${w/2} ${h}) scale(${s})">${body}${head}${face}${beard}${glasses}</g></svg>`;
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)}
+const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:n<=10?`${n} ${few}`:`${n} ${many}`;
+const gemBtn=()=>`${IC.gem}<span class="num">${S.gems}</span>`;
+
+function renderHome(){
+ $('#gemH').innerHTML=gemBtn();
+ const ch=CHARS.find(c=>c.id===S.sel.c)||CHARS[0];
+ $('#heroScene').innerHTML=avatar({...ch,age:24,name:ch.name},400,220);
+ $('#chars').innerHTML=CHARS.map(c=>`<button class="ch" data-c="${c.id}" aria-pressed="${c.id===S.sel.c}">${avatar({...c,age:24},160,120)}${owns('c',c.id,c.price)?'':`<span class="lock">${IC.gem}${c.price}</span>`}<b>${c.name}</b><small>${c.desc}</small></button>`).join('');
+ $('#scens').innerHTML=SCEN.map(s=>`<button class="sc" data-s="${s.id}" aria-pressed="${s.id===S.sel.s}"><div><b>${s.name}</b><small>${s.desc}</small></div>${owns('s',s.id,s.price)?'':`<span class="pill">${s.price} جوهرة</span>`}</button>`).join('');
+ if(!$('#nameIn').value||CHARS.some(c=>c.name===$('#nameIn').value))$('#nameIn').value=ch.name;
+ $('#contBtn').hidden=!(L&&L.alive);
+ if(L&&L.alive)$('#contBtn').textContent=`كمّل حياة ${L.name} (${L.age} سنة)`;
+}
+function renderGame(){
+ $('#gemG').innerHTML=gemBtn();
+ $('#gName').textContent=L.name;
+ const ch=CHARS.find(c=>c.id===L.ch);
+ $('#gSub').textContent=`${L.age} ${L.age>=3&&L.age<=10?'سنوات':'سنة'} · ${phase(L.age)}`;
+ $('#gMoney').innerHTML=SAR(L.money);
+ $('#gScene').innerHTML=avatar({g:L.g,skin:L.skin,color:L.color,hij:L.hij,age:L.age,name:L.name},400,200);
+ const SB=[['health','الصحة','--hp'],['happy','السعادة','--joy'],['smarts','الذكاء','--iq'],['looks','المظهر','--lk']];
+ $('#stats').innerHTML=SB.map(([k,t,c])=>`<div class="st"><div><span>${t}</span><span class="num">${L.st[k]}%</span></div><div class="bar"><i style="width:${L.st[k]}%;background:var(${c})"></i></div></div>`).join('');
+ const F=[EDU[L.edu.level]+(L.edu.uni?g(' (يدرس)',' (تدرس)'):''),L.job?jt(jobDef(L.job.id)):'',L.biz?L.biz.name:'',L.partner?`${partnerWord()}: ${L.partner.name}`:'',L.kids.length?cnt(L.kids.length,'طفل واحد','طفلين','أطفال','طفل'):'',L.loan?`دين ${fmt(L.loan)}`:'',L.trips.length?cnt(L.trips.length,'دولة واحدة','دولتين','دول','دولة'):'',L.fame?`${fmt(L.fame.f)} متابع`:''].filter(Boolean);
+ $('#facts').innerHTML=F.map(x=>`<span>${esc(x)}</span>`).join('');
+ $('#acts').innerHTML=CATS.filter(c=>!c.stage||S.own.t.includes(c.stage)).map(c=>`<button data-cat="${c.id}" ${L.age<c.min?'disabled':''}>${IC[c.ic]}${c.t}</button>`).join('');
+ $('#log').innerHTML=L.log.map((e,i)=>`<div class="yr ${i===0?'now':''}"><h3>عمر ${e.age}</h3><ul>${e.lines.map(l=>`<li>${l}</li>`).join('')||'<li>سنة هادية.</li>'}</ul></div>`).join('');
+ $('#ap').innerHTML=L.age<6?'<span>طفل صغير</span>':`<span>الطاقة</span>`+Array.from({length:apFor(L.age)},(_,i)=>`<i class="${i<L.ap?'f':''}"></i>`).join('');
+}
+function renderDead(){
+ const w=worth();
+ $('#dTitle').textContent=`وداعاً ${L.name}`;
+ $('#dSub').textContent=`عاش ${L.age} سنة · ${L.cause}`;
+ const kids=L.kids.filter(k=>k.age>=10);
+ $('#dBody').innerHTML=avatar({g:L.g,skin:L.skin,color:L.color,hij:L.hij,age:L.age},400,200)+
+ `<div class="sum"><div>صافي الثروة<b class="num">${fmt(w)}</b></div><div>الشهادة<b>${EDU[L.edu.level]}</b></div><div>الدول<b class="num">${L.trips.length}</b></div><div>العيال<b class="num">${L.kids.length}</b></div></div>`+
+ `<div class="box"><small>الجواهر اللي كسبتها في هالحياة</small><span class="big"><span class="num">+${L.earned}</span> جوهرة</span></div>`+
+ (L.ach.length?`<div class="achs">${L.ach.map(a=>`<span>${ACH[a][0]}</span>`).join('')}</div>`:'')+
+ (S.own.t.includes('legacy')&&kids.length?`<h2 class="sec">الإرث</h2>`+kids.map((k,i)=>`<button class="tl" data-heir="${L.kids.indexOf(k)}">كمّل حياة ${esc(k.name)} (${k.age} سنة) مع ${fmt(Math.max(0,w)/2)} ريال</button>`).join(''):(!S.own.t.includes('legacy')&&L.kids.length?`<p class="box">افتح مرحلة «الإرث» من المتجر لتكمل بأحد عيالك.</p>`:''))+
+ `<button class="go" id="newLife">حياة جديدة</button><button id="toStore">المتجر</button>`;
+}
+function render(){
+ const sc=S.screen||'home';
+ for(const id of['home','game','dead'])$('#'+id).classList.toggle('on',id===sc);
+ if(sc==='home')renderHome();else if(sc==='game'&&L)renderGame();else if(sc==='dead')renderDead();
+ refreshSheet();
+}
+
+/* ============ المتجر ============ */
+function openStore(){curSheet='store';$('#shT').textContent='المتجر';
+ const card=(k,x,what)=>{const o=owns(k,x.id,x.price);return `<div class="opt"><div><b>${x.name}</b><small>${what} – ${x.desc}</small></div><button class="${o?'':'sun'}" data-buy="${k}:${x.id}" ${o?'disabled':''}>${o?'مفتوح':`${x.price} جوهرة`}</button></div>`};
+ $('#shB').innerHTML=box('رصيدك',`${IC.gem.replace('<svg','<svg width="22" height="22"')} <span class="num">${S.gems}</span> جوهرة`,'تكسب الجواهر من الإنجازات ونهاية كل حياة.')+
+ '<p class="sub">شخصيات</p>'+CHARS.filter(c=>c.price).map(c=>card('c',{...c},'شخصية')).join('')+
+ '<p class="sub">سيناريوهات</p>'+SCEN.filter(s=>s.price).map(s=>card('s',s,'سيناريو')).join('')+
+ '<p class="sub">مراحل إضافية</p>'+STAGES.map(s=>card('t',s,'مرحلة')).join('');
+ $('#sheet').hidden=false}
+function buy(k,id){const list={c:CHARS,s:SCEN,t:STAGES}[k],x=list.find(i=>i.id===id);if(S.gems<x.price)return toast(`تحتاج ${x.price-S.gems} جوهرة زيادة. عيش حياة ثانية واكسبها!`);S.gems-=x.price;S.own[k].push(id);save();toast(`تم فتح «${x.name}»!`);render()}
+
+/* ============ الأحداث (واجهة) ============ */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.c){S.sel.c=t.dataset.c;$('#nameIn').value=CHARS.find(c=>c.id===t.dataset.c).name;save();renderHome();return}
+ if(t.dataset.s){S.sel.s=t.dataset.s;save();renderHome();return}
+ if(t.dataset.cat){openSheet(t.dataset.cat);return}
+ if(t.dataset.buy){const[k,id]=t.dataset.buy.split(':');buy(k,id);return}
+ if(t.dataset.heir){const k=L.kids[+t.dataset.heir],inh=Math.round(Math.max(0,worth())/2),pc=CHARS.find(c=>c.id===L.ch);
+  const base={...pc,g:k.g,hij:pc.hij||'#7a4a8a',perk:null,st:{health:70,happy:65,smarts:clamp(L.st.smarts*.5+30),looks:clamp(L.st.looks*.5+30)}};
+  const old=L;newLife(base,SCEN[0],k.name);setAge(k.age);L.par={alive:false,love:0,age:0};L.money=inh;L.ap=apFor(L.age);
+  if(k.age>=18){L.edu.level=1;L.edu.nisba=R(60,95)}
+  note(`بدأت حياتك بعد رحيل ${esc(old.name)}، وورثت ${SAR(inh)}. الإرث مسؤولية.`);S.life=L;S.screen='game';save();render();return}
+ if(t.dataset.a){const r=ACT[t.dataset.a](t.dataset.g||undefined);if(typeof r==='string'){note(r);toast(r)}save();render();return}
+ switch(t.id){
+  case 'gemH':case 'gemG':case 'storeBtn':case 'toStore':openStore();break;
+  case 'shX':closeSheet();break;
+  case 'contBtn':S.screen='game';render();showNext();break;
+  case 'startBtn':{const ch=CHARS.find(c=>c.id===S.sel.c),sc=SCEN.find(s=>s.id===S.sel.s);
+   if(!owns('c',ch.id,ch.price)||!owns('s',sc.id,sc.price)){toast('هذا الاختيار مقفل. افتحه من المتجر بالجواهر.');openStore();break}
+   const nm=$('#nameIn').value.trim().slice(0,20)||ch.name;
+   newLife(ch,sc,nm);S.life=L;S.screen='game';save();render();showNext();break}
+  case 'yearBtn':closeSheet();yearPass();break;
+  case 'menuBtn':S.screen='home';closeSheet();save();render();break;
+  case 'newLife':S.screen='home';S.life=null;L=null;save();render();break;
+ }
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+addEventListener('claude:export',e=>e.detail.setRows('#log',(L?L.log:[]).map(x=>({'العمر':String(x.age),'الأحداث':x.lines.join(' | ').replace(/<[^>]+>/g,'')}))));
+
+/* ============ التشغيل ============ */
+function start(d){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ load(d&&d.own?d:saved);
+ if(S.screen==='game'&&!L)S.screen='home';
+ render();if(S.screen==='game')showNext();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+if('serviceWorker'in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
